@@ -1,0 +1,158 @@
+/* Keep the instructions and illustrations together for each rental step. */
+.guide-page, .guide-content {
+  color-scheme: light;
+  --page: #f5f7fb;
+  --card: #fff;
+  --border: #dce5f1;
+  --title: #16243a;
+  --text: #465c77;
+  --accent: #2455af;
+  --tint: #eaf1ff;
+  --action: #3767c7;
+  --action-hover: #2853ac;
+}
+
+[data-theme="dark"] :is(.guide-page, .guide-content) {
+  color-scheme: dark;
+  --page: #131b29;
+  --card: #1c2739;
+  --border: #34445c;
+  --title: #f1f5ff;
+  --text: #c6d1e5;
+  --accent: #adc8ff;
+  --tint: #263956;
+}
+
+.guide-page *, .guide-page *::before, .guide-page *::after { box-sizing: border-box; }
+.guide-page [hidden], .guide-content [hidden] { display: none !important; }
+
+.guide-page {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.55 system-ui, sans-serif;
+}
+
+.guide {
+  width: min(100%, 740px);
+  margin: auto;
+  padding: clamp(20px, 5vw, 52px) clamp(14px, 4vw, 26px) 36px;
+}
+
+/* Align navigation actions and keep the active destination easy to identify. */
+.guide-header {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, auto) 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.guide-header h1, .guide-content :is(h2, h3, p) { margin: 0; }
+.guide-header h1, .guide-content :is(h2, h3) { color: var(--title); line-height: 1.25; }
+.guide-header h1 { grid-column: 2; text-align: center; font-size: clamp(1.35rem, 4.6vw, 2rem); }
+.guide-content { color: var(--text); }
+.guide-content h2 { font-size: clamp(1.25rem, 3.5vw, 1.6rem); }
+.guide-content h3 { font-size: 1rem; }
+
+.guide-back, .guide-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 12px;
+  text-decoration: none;
+  font: inherit;
+  font-weight: 700;
+}
+
+.guide-back {
+  justify-self: end;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--accent);
+}
+
+.guide-back span:first-child { font-size: 1.35rem; line-height: 1; }
+.guide-back:hover { background: var(--tint); }
+
+.guide-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.guide-tabs button {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: 700 clamp(.8rem, 3.1vw, .95rem)/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.guide-tabs button span:first-child { margin-right: 3px; color: var(--accent); }
+.guide-tabs button:hover { border-color: var(--border); }
+.guide-tabs [aria-selected="true"] { background: var(--tint); color: var(--accent); }
+
+.guide-step {
+  overflow: hidden;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--card);
+  box-shadow: 0 12px 30px rgb(22 36 58 / 8%);
+}
+
+/* Fit the illustration within its guide step. */
+.guide-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2.25;
+  object-fit: cover;
+  background: var(--tint);
+}
+
+.guide-copy {
+  display: grid;
+  gap: 15px;
+  padding: clamp(16px, 4vw, 26px);
+}
+
+.guide-items {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+/* Position the map controls and overlays relative to the visible map area. */
+.guide-items li::marker { color: var(--accent); }
+.guide-items p, .guide-note p { margin-top: 3px; }
+.guide-note { padding: 12px 14px; border-radius: 12px; background: var(--tint); }
+.guide-note h3 { color: var(--accent); }
+
+.guide-action {
+  justify-self: end;
+  padding: 8px 18px;
+  border: 0;
+  background: var(--action);
+  color: #fff;
+  cursor: pointer;
+}
+
+.guide-action:hover { background: var(--action-hover); }
+:is(.guide-page, .guide-content) :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 520px) {
+  .guide-header { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .guide-back { width: 44px; padding: 0; }
+  .guide-back span:last-child { display: none; }
+  .guide-photo { aspect-ratio: 2; }
+  .guide-action { justify-self: stretch; }
+}

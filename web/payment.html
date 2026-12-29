@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <script>
+    try {
+      if (localStorage.getItem('jetrent_theme') === 'dark') {
+        document.documentElement.dataset.theme = 'dark';
+        document.querySelector('meta[name="theme-color"]').content = '#101a29';
+      }
+    } catch { /* Use the default theme when storage is unavailable. */ }
+  </script>
+  <title data-en="Jet Rent | Checkout">Jet Rent | Ödeme Sayfası</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/header-car-monogram.svg?v=4">
+  <link rel="stylesheet" href="./css/payment.css?v=20261214-1">
+  <script defer src="./js/common/theme.js?v=1"></script>
+  <script defer src="./js/shared/currency-display.js?v=1"></script>
+  <script defer src="./js/common/feedback.js?v=1"></script>
+  <script defer src="./js/common/config.js"></script>
+  <script defer src="./session.js?v=20261218-3"></script>
+  <script defer src="./js/payment/payment.js?v=20261218-4"></script>
+  <link rel="stylesheet" href="./css/mobile.css?v=8">
+  <link rel="stylesheet" href="./css/feedback.css?v=1">
+  <script defer src="./js/common/keyboard.js?v=1"></script>
+</head>
+<body>
+  <!-- Keep the order summary visible alongside the checkout form. -->
+  <main class="checkout-main">
+    <header class="checkout-brand">
+      <a class="checkout-back" href="./member.html" aria-label="Geri dön" data-en-label="Go back">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+      </a>
+      <div class="checkout-wordmark"><img src="./assets/header-car-monogram.svg?v=4" alt="">JET<span>RENT</span></div>
+      <h1 data-en="Checkout">Ödeme Sayfası</h1>
+    </header>
+    <div class="checkout-layout" id="checkout-layout">
+      <aside class="checkout-summary">
+        <!-- Review the chosen car and rental period before proceeding. -->
+        <section class="rental-summary">
+          <h2 data-en="Rental summary">Kiralama özeti</h2>
+          <div class="checkout-car">
+            <img id="rental-photo" alt="">
+            <div><strong id="rental-name"></strong><span id="rental-plate"></span></div>
+          </div>
+          <dl>
+            <div><dt data-en="Pick-up date">Alış tarihi</dt><dd id="pickup-time"></dd></div>
+            <div><dt data-en="Drop-off date">Teslim tarihi</dt><dd id="return-time"></dd></div>
+          </dl>
+        </section>
+        <!-- Validate a coupon separately so the customer can review its effect before paying. -->
+        <section class="coupon-panel">
+          <h2><i aria-hidden="true"></i><span data-en="Discount coupon">İndirim kuponu</span></h2>
+          <div class="checkout-coupon">
+            <input id="coupon-code" name="manual-coupon-entry" autocomplete="new-password" autocapitalize="characters" aria-label="Kupon kodu" data-en-label="Coupon code" placeholder="Kupon kodunu gir" data-en-placeholder="Enter coupon code">
+            <button type="button" id="coupon-apply" data-en="Apply">Uygula</button>
+            <small id="coupon-status" role="status" hidden></small>
+          </div>
+        </section>
+        <!-- Show the rental charge, service fee, deposit and applicable discount separately. -->
+        <section class="cost-summary">
+          <h2 data-en="Payment summary">Ödeme özeti</h2>
+          <dl>
+            <div><dt data-en="Rental charge">Kiralama ücreti</dt><dd id="cost-charge"></dd></div>
+            <div><dt data-en="Service fee">Hizmet bedeli</dt><dd id="cost-service"></dd></div>
+            <div><dt data-en="Security deposit">Provizyon</dt><dd id="cost-deposit"></dd></div>
+          </dl>
+        </section>
+        <dl aria-live="polite">
+          <div id="discount-row" hidden><dt data-en="Discount">İndirim</dt><dd id="cost-discount"></dd></div>
+          <div class="cost-total"><dt data-en="Total">Toplam</dt><dd id="cost-total"></dd></div>
+        </dl>
+      </aside>
+      <section class="checkout-form-panel" id="checkout-form-panel">
+        <h2 data-en="Card details">Kart bilgileri</h2>
+        <!-- Collect checkout details and show validation feedback before sending the booking. -->
+        <form id="checkout-form" autocomplete="off" novalidate>
+          <label class="checkout-field"><span data-en="Name on card">Kart üzerindeki isim</span><input id="payer-name" autocomplete="off" autocapitalize="words" required placeholder="Ad soyad" data-en-placeholder="Full name"></label>
+          <input id="payer-email" type="hidden" autocomplete="off">
+          <div class="checkout-field">
+            <div class="card-heading">
+              <label for="card-number" data-en="Card number">Kart numarası</label>
+              <span class="card-networks">
+                <i aria-label="Visa" role="img">VISA</i>
+                <svg viewBox="0 0 42 26" role="img" aria-label="Mastercard"><circle cx="15" cy="13" r="9" fill="#eb001b"/><circle cx="27" cy="13" r="9" fill="#f79e1b"/><path d="M21 6.29a9 9 0 0 0 0 13.42 9 9 0 0 0 0-13.42" fill="#ff5f00"/></svg>
+              </span>
+            </div>
+            <input id="card-number" autocomplete="off" inputmode="numeric" maxlength="23" required placeholder="0000 0000 0000 0000">
+          </div>
+          <div class="checkout-row">
+            <label class="checkout-field"><span data-en="Expiry date">Son kullanma tarihi</span><input id="card-expiry" autocomplete="off" inputmode="numeric" maxlength="5" required placeholder="AA/YY" data-en-placeholder="MM/YY"></label>
+            <label class="checkout-field"><span data-en="Security code">Güvenlik kodu</span><input id="card-cvc" autocomplete="off" inputmode="numeric" maxlength="4" required placeholder="CVC"></label>
+          </div>
+          <div id="applied-coupon" role="status" hidden></div>
+          <div id="checkout-message" role="status" hidden></div>
+          <button class="checkout-pay-button" id="checkout-pay" type="submit"><span data-en="Complete payment">Ödemeyi tamamla</span><b id="button-total">—</b></button>
+        </form>
+      </section>
+    </div>
+    <!-- Show the result once checkout finishes. -->
+    <section class="checkout-result" id="checkout-result" hidden></section>
+    <!-- Give the customer a way back when there is no rental draft. -->
+    <section class="checkout-missing" id="checkout-missing" hidden><h1 data-en="No payment details found">Ödeme bilgisi bulunamadı</h1><p data-en="Open checkout again from the vehicle details.">Ödeme sayfasına araç detaylarından yeniden geçebilirsin.</p><a href="./member.html" data-en="Go back">Geri dön</a></section>
+  </main>
+</body>
+</html>
+
+

@@ -1,0 +1,199 @@
+[data-tone="info"] { --ink: #2456a3; --wash: #eaf2ff; }
+[data-tone="success"] { --ink: #146744; --wash: #e4f7ef; }
+[data-tone="warning"] { --ink: #894908; --wash: #fff1d9; }
+[data-tone="error"] { --ink: #a3243c; --wash: #ffedf0; }
+/* Adjust surfaces, text and borders for the selected color scheme. */
+[data-theme="dark"] [data-tone="info"] { --ink: #b9d6ff; --wash: #233b5c; }
+[data-theme="dark"] [data-tone="success"] { --ink: #abe9ce; --wash: #184336; }
+[data-theme="dark"] [data-tone="warning"] { --ink: #ffda9f; --wash: #49351f; }
+[data-theme="dark"] [data-tone="error"] { --ink: #ffc1cb; --wash: #4a2633; }
+
+.feedback-icon {
+  width: 21px;
+  height: 21px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Separate feedback and confirmation controls from the content behind them. */
+body .feedback-message[id]:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+  border-radius: 14px;
+  background: var(--wash);
+  color: var(--ink);
+  text-align: start;
+  font-size: 14px;
+  line-height: 1.45;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.feedback-message[hidden] { display: none; }
+#toast.feedback-message, #member-toast.feedback-message {
+  z-index: 100000;
+  transition-property: opacity, transform;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: min(390px, calc(100vw - 44px));
+  box-shadow: 0 8px 25px #10284b26;
+}
+
+.feedback-dialog {
+  width: min(370px, calc(100vw - 36px));
+  margin: auto;
+  padding: 22px;
+  border: 1px solid #dae4f3;
+  border-radius: 22px;
+  background: white;
+  color: #16243a;
+  box-shadow: 0 12px 44px #0a183733;
+  text-align: center;
+}
+
+.feedback-dialog::backdrop { background: #0d1b357a; }
+[data-theme="dark"] .feedback-dialog { background: #1c2739; color: #f3f7ff; border-color: #364967; }
+.feedback-dialog form { display: grid; justify-items: center; gap: 12px; margin: 0; }
+.feedback-dialog .feedback-icon {
+  box-sizing: border-box;
+  width: 58px;
+  height: 58px;
+  padding: 13px;
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 18px;
+}
+.feedback-dialog h2 { margin: 0; font-size: 20px; line-height: 1.3; }
+.feedback-dialog p { margin: 0; font-size: 15px; line-height: 1.5; opacity: .85; }
+.feedback-actions { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 6px; }
+.feedback-actions button {
+  flex: 1 1 100px;
+  min-height: 46px;
+  padding: 10px;
+  border: 0;
+  border-radius: 12px;
+  background: #3162be;
+  color: white;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.feedback-dialog[data-tone="error"] button[value="accept"] { background: #b92d46; }
+.feedback-actions button[value="dismiss"] { background: #eef3fb; color: #344c6c; }
+[data-theme="dark"] .feedback-actions button[value="dismiss"] { background: #344966; color: white; }
+.feedback-actions button:focus-visible { outline: 2px solid #5992f5; outline-offset: 2px; }
+
+/* Keep a loading indicator in the result area until the request completes. */
+.jr-loading {
+  --jr-surface: #fff;
+  --jr-line: #dfe8f5;
+  --jr-fill: #e2ebf7;
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  width: 100%;
+}
+[data-theme="dark"] .jr-loading {
+  --jr-surface: #1b293c;
+  --jr-line: #314359;
+  --jr-fill: #34475e;
+}
+.jr-placeholder {
+  display: grid;
+  gap: 12px;
+  background: var(--jr-surface);
+  border: 1px solid var(--jr-line);
+  border-radius: 16px;
+  padding: 12px;
+}
+.jr-placeholder.compact { grid-template-columns: 34px 1fr; }
+.jr-placeholder i {
+  display: block;
+  background: var(--jr-fill);
+  height: 11px;
+  border-radius: 6px;
+  animation: jr-pulse 1.5s ease-in-out infinite;
+}
+.jr-placeholder > i { height: 145px; border-radius: 11px; }
+.jr-placeholder.compact > i { height: 34px; }
+.jr-placeholder div i:first-child { width: 56%; }
+.jr-placeholder div i + i { margin-top: 8px; }
+.jr-placeholder div i:last-child { width: 76%; }
+/* Define the animation stages for jr pulse. */
+@keyframes jr-pulse { 50% { opacity: .45; } }
+@media (prefers-reduced-motion: reduce) { .jr-placeholder i { animation: none; } }
+
+.jr-empty {
+  --accent: var(--day);
+  --surface: #fff;
+  --line: #dfe8f5;
+  --heading: #16243a;
+  --detail: #52647a;
+  grid-column: 1 / -1;
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  margin: 12px auto;
+  padding: clamp(22px, 4vw, 40px) 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
+  text-align: center;
+  white-space: normal;
+}
+[data-theme="dark"] .jr-empty {
+  --accent: var(--night);
+  --surface: #1c2739;
+  --line: #304056;
+  --heading: #eff4ff;
+  --detail: #b7c7dc;
+}
+.jr-empty.compact { padding: 14px 8px; margin: 0 auto; border: none; background: transparent; }
+.jr-empty [role="status"] > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+  width: 78px;
+  height: 78px;
+  color: var(--accent);
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+}
+.jr-empty [role="status"] > span::before, .jr-empty [role="status"] > span::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+}
+/* Draw the empty state decoration without another image request. */
+.jr-empty span::before { top: 7px; right: 5px; border-radius: 50%; }
+.jr-empty span::after { left: 0; bottom: 13px; transform: rotate(45deg) scale(.75); opacity: .65; }
+.jr-empty [role="status"] svg {
+  box-sizing: content-box;
+  width: 30px;
+  height: 30px;
+  padding: 13px;
+  border-radius: 20px;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.jr-empty [role="status"] strong { display: block; font-size: 19px; line-height: 1.3; color: var(--heading); }
+.jr-empty.compact strong { font-size: 16px; }
+.jr-empty [role="status"] p { margin: 8px auto 0; max-width: 36ch; font-size: 14px; font-weight: 400; line-height: 1.5; color: var(--detail); }
+.jr-empty > button { margin-top: 18px; min-height: 44px; padding: 8px 18px; border-radius: 13px; border: none; background: #3565bf; color: white; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.jr-empty > button:hover { background: #2853a2; }

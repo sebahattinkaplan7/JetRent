@@ -1,0 +1,147 @@
+/* Set the basic page dimensions and inherited styles before component rules apply. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{font:16px "Segoe UI",Arial,sans-serif;color:#112849;background:#f3f7ff;--blue:#115fd8;--muted:#546987}
+body{margin:0;display:flex;height:100vh;height:100dvh}
+button,a,input{font:inherit;color:inherit}
+button,a{font-weight:600;cursor:pointer;border:0;text-decoration:none;background:none;transition:background .16s,color .16s}
+:focus-visible{outline:3px solid #79baff;outline-offset:3px}
+svg:not(.wave){width:21px;height:21px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+.brand{display:flex;align-items:center;justify-content:center;font-size:28px;letter-spacing:-1.4px;line-height:1.1}
+.brand img{width:78px;height:68px;object-fit:contain}
+.brand strong{font-weight:900}
+.brand span{color:var(--blue)}
+main{position:relative;isolation:isolate;overflow:auto;flex:1;display:flex;padding:28px 16px;background:radial-gradient(ellipse at 0 0,#cfe3ff,transparent 57%),radial-gradient(ellipse at 100% 100%,#c7f5ef,transparent 55%),#f3f8ff}
+.decor{position:fixed;inset:0;overflow:hidden;z-index:-1;pointer-events:none}
+.wave{position:absolute;width:min(48vw,820px);bottom:-10%;left:-5%;opacity:.48}
+.opposite{transform:rotate(180deg);inset:-11% -5% auto auto;opacity:.4}
+.decor i{position:absolute;display:block;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff9,transparent 52%),linear-gradient(135deg,#67adff,#2771ef);width:22px;aspect-ratio:1;box-shadow:0 6px 14px #2975db20}
+.decor i:nth-of-type(even){background:radial-gradient(circle at 30% 25%,#fff9,transparent 55%),linear-gradient(135deg,#69e6d9,#0ab9ab)}
+.decor i:nth-of-type(1){left:17%;top:21%;width:32px}
+.decor i:nth-of-type(2){left:21%;top:18%;width:12px}
+.decor i:nth-of-type(3){left:29%;top:10%;width:8px}
+.decor i:nth-of-type(4){left:11%;bottom:21%;width:18px}
+.decor i:nth-of-type(5){right:11%;top:19%;width:16px}
+.decor i:nth-of-type(6){right:17%;bottom:18%;width:38px}
+.decor i:nth-of-type(7){right:21%;bottom:16%;width:14px}
+.decor i:nth-of-type(8){right:28%;bottom:9%;width:9px}
+section{margin:auto;width:min(100%,484px);padding:36px 46px 42px;background:#fff;border:1px solid #dbe7f6;border-radius:28px;box-shadow:0 24px 72px #21518e17,0 5px 16px #21518e08}
+section .brand{flex-direction:column;gap:5px;font-size:32px}
+h1{margin:24px 0 6px;text-align:center;font-size:26px;letter-spacing:-.65px}
+p{margin:0 0 26px;color:var(--muted);text-align:center;line-height:1.5;overflow-wrap:anywhere}
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 8px}
+.field{position:relative;color:#647c9c;display:flex;align-items:center}
+.field>svg{position:absolute;left:16px;pointer-events:none}
+input{width:100%;min-width:0;border:1px solid #cddbed;border-radius:13px;padding:15px 14px;color:#112849;background:#f9fbff}
+.field input{padding-left:48px}
+input::placeholder{color:#7587a0}
+input:focus{outline:none;background:white;border-color:#3984f6;box-shadow:0 0 0 4px #2079ff16}
+#password{padding-right:52px}
+#eye{position:absolute;right:5px;width:42px;height:42px;display:grid;place-items:center;border-radius:10px}
+#eye:hover,#eye[aria-pressed=true]{background:#e9f2ff;color:var(--blue)}
+form button:not(#eye){margin-top:26px;width:100%;border-radius:13px;padding:16px;color:#fff;background:linear-gradient(110deg,#126eea,#1155d6);box-shadow:0 7px 16px #145dce26}
+form button[type=submit]:hover,form button:not([type]):hover{filter:brightness(.95)}
+button:disabled{opacity:.65;cursor:wait}
+form #back.link{margin-top:8px;color:var(--blue);background:none;box-shadow:none}
+fieldset{border:0;margin:18px 0 0;padding:0;min-width:0}
+legend{font-size:14px;font-weight:600;padding:0;margin-bottom:10px}
+/* Group the code fields so customers can follow focus from one digit to the next. */
+.digits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(5px,1.9vw,10px)}
+.digits input{height:clamp(48px,13vw,62px);padding:0;border-radius:11px;text-align:center;font:700 clamp(21px,5vw,28px) "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;caret-color:var(--blue)}
+.digits input:focus{background:#eff6ff}
+#error{color:#b22b42;margin:14px 0 0;font-size:14px}
+#error:empty,#status:empty{display:none}
+#status{margin:auto;padding:20px;text-align:center}
+aside{display:flex;flex-direction:column;flex:0 0 244px;background:#fff;border-right:1px solid #dce5f2;padding:24px 16px 18px;overflow-x:hidden;overflow-y:auto;min-width:0;transition:flex-basis .22s ease,padding .22s ease}
+aside .brand{gap:7px;justify-content:flex-start;font-size:25px}
+.menu-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;flex:none}
+#menuToggle{display:grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border-radius:11px;color:var(--blue)}
+#menuToggle:hover{background:#e8f1ff}
+[data-mode=dark] #menuToggle:hover{background:#203f65}
+#menuToggle svg{width:23px;height:23px;stroke-width:2.1}
+aside nav a,#logout,.caption{white-space:nowrap}
+aside .brand img{width:46px;height:42px}
+.caption{margin:32px 12px 14px;color:var(--muted);font-size:12px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700}
+/* Align navigation actions and keep the active destination easy to identify. */
+nav{display:flex;flex-direction:column;gap:6px;margin-bottom:24px}
+nav a,#logout{display:flex;gap:12px;align-items:center;text-align:left;font-size:15px;padding:15px 13px;border-radius:12px;color:#435976}
+nav a:hover{background:#f1f6fc;color:var(--blue)}
+nav a[aria-current]{background:#e8f1ff;color:#1058ca;box-shadow:inset 3px 0 #1469ed}
+#logout{margin-top:auto;color:#ab3546}
+iframe{flex:1;border:0;min-width:0;height:100%}
+
+@media(max-width:540px),(max-height:650px){
+ main{padding:16px 12px}
+ section{padding:24px clamp(18px,6vw,32px);border-radius:22px}
+ section .brand img{width:60px;height:52px}
+ section .brand{font-size:26px}
+ h1{font-size:23px;margin-top:16px}
+ p{margin-bottom:18px;font-size:15px}
+}
+section{position:relative}
+/* Make language and appearance controls readable beside the navigation links. */
+.languages{position:absolute;top:16px;right:16px;display:flex;gap:2px;border:1px solid #dbe6f6;border-radius:12px;padding:3px;background:#fff}
+.languages button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px;padding:0 8px;border-radius:8px;font-size:13px;font-weight:700;color:#586e89}
+.languages img{width:19px;height:13px;border-radius:2px}
+.languages button:hover{background:#f2f7ff}
+.languages button[aria-pressed=true]{color:#095fcf;background:#e5f0ff}
+@media(max-width:460px){
+ section{padding-top:62px}
+ .languages{top:12px;right:12px}
+}
+
+#preferences{margin-top:auto;border-top:1px solid #dfebfa;border-bottom:1px solid #dfebfa;padding:0 0 16px}
+#preferences+#logout{margin-top:8px}
+#languageLabel,#themeLabel{margin:16px 4px 7px;font-size:13px;font-weight:600;color:var(--muted)}
+.options{display:flex;gap:3px;padding:4px;background:#f0f5fc;border-radius:12px}
+.options button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-width:0;min-height:38px;padding:0 3px;border-radius:9px;font-size:13px;color:var(--muted)}
+.options button:hover{color:var(--blue)}
+.options button[aria-pressed=true]{background:#fff;box-shadow:0 1px 5px #21395a22;color:var(--blue)}
+.options img{width:19px;height:13px}
+.options svg:not(.wave){width:17px;height:17px}
+
+/* Define shared colors and measurements so related controls use the same values. */
+:root[data-mode=dark]{color-scheme:dark;background:#0c1626;color:#ecf3ff;--muted:#acbfdc;--blue:#80b8ff}
+[data-mode=dark] :is(aside,section,.languages){background:#14233a;border-color:#304560}
+[data-mode=dark] main{background:radial-gradient(ellipse at 0 0,#123767,transparent 60%),radial-gradient(ellipse at 100% 100%,#0c444a,transparent 55%),#0b1524}
+[data-mode=dark] :is(.options,input){background:#0e1b2f;border-color:#364f72;color:#e4efff}
+[data-mode=dark] :is(nav a,.field,.languages button){color:#bfd1ed}
+[data-mode=dark] :is(nav a[aria-current],nav a:hover,.options button[aria-pressed=true],.languages button[aria-pressed=true],.languages button:hover,#eye:hover){background:#203f65;color:#90c8ff}
+[data-mode=dark] #preferences{border-color:#304560}
+[data-mode=dark] :is(#logout,#error){color:#ff9ea9}
+[data-mode=dark] #back.link{color:var(--blue)}
+
+#preferences{display:grid;grid-template-columns:1fr auto;align-items:center;padding:0;row-gap:1px;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat;color:#dfebfa}
+#languageLabel,#themeLabel{margin:0;font-size:14px;color:var(--muted)}
+#preferences .options{margin:9px 0;gap:2px}
+#preferences .options button{gap:4px;padding:0 6px;font-size:12px;min-height:36px}
+#preferences .options button[aria-pressed=true]{background:#1468df;color:#fff}
+#themeToggle{justify-self:end;display:grid;place-items:center;width:40px;height:40px;margin:11px 0;border-radius:50%;border:1px solid #d8e5f6;color:#193961;background:white;box-shadow:0 3px 12px #19396114}
+#themeToggle:hover{border-color:var(--blue)}
+[data-mode=light] #themeToggle svg:last-child,[data-mode=dark] #themeToggle svg:first-child{display:none}
+[data-mode=dark] #preferences{color:#304560}
+[data-mode=dark] #themeToggle{color:#eef6ff;background:#203f65;border-color:#416188}
+
+
+#logout:is(:hover,:focus-visible){background:#ffebee;color:#b51e34;outline-color:#dc3545}
+[data-mode=dark] #logout:is(:hover,:focus-visible){background:#512334;color:#ffb4bd}
+
+aside.collapsed{flex-basis:94px;padding-inline:8px}
+aside.collapsed .menu-head{justify-content:center}
+aside.collapsed .brand{display:none}
+aside.collapsed :is(.caption,nav a span,#logout span,#languageLabel,#themeLabel){display:none}
+aside.collapsed nav{margin-top:24px}
+aside.collapsed :is(nav a,#logout){justify-content:center;padding:15px 0}
+aside.collapsed #preferences{display:flex;flex-direction:column;align-items:center;background:none}
+aside.collapsed .options{flex-direction:column}
+aside.collapsed #preferences .options button{font-size:0;gap:0;width:40px}
+@media(max-width:850px){
+ aside{flex-basis:220px;padding:18px 10px}
+ aside.collapsed{flex-basis:82px;padding-inline:4px}
+ aside .brand{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+
+/* Arrange vehicle information so photo, price and actions can be compared across listings. */
+#adminNav .nav-fleet{width:32px;height:14px;margin-inline:-5.5px;stroke:none;fill:currentColor}
+#adminNav .nav-coupon{width:24px;height:24px;margin-inline:-1.5px;stroke:none}

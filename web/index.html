@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101b2b">
+  <script>
+    (() => {
+      try {
+        const theme = localStorage.getItem('jetrent_theme') || 'light';
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#ffffff' : '#101b2b';
+      } catch {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <meta name="description" content="JetRent ile sana uygun aracı bul, kolayca kirala ve yolculuğuna başla.">
+  <title>JetRent — Yolun açık olsun</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/header-car-monogram.svg?v=4">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="./css/styles.css?v=20261219-4">
+  <script defer src="./js/common/theme.js?v=1"></script>
+  <script defer src="./js/common/config.js?v=20261218-2"></script>
+  <script defer src="./session.js?v=20261218-3"></script>
+  <script defer src="./js/shared/vehicle-availability.js?v=20261214-36"></script>
+  <script defer src="./js/shared/vehicle-locations.js?v=1"></script>
+  <script defer src="./js/shared/currency-display.js?v=1"></script>
+  <script defer src="./js/shared/empty-state.js?v=1"></script>
+  <script defer src="./js/common/feedback.js?v=20261213-18"></script>
+  <script defer src="./locales/language.js?v=1"></script>
+  <script defer src="./js/vehicles/app.js?v=20261218-2"></script>
+  <link rel="stylesheet" href="./css/mobile.css?v=20261213-18">
+  <link rel="stylesheet" href="./css/feedback.css?v=20261213-18">
+  <script defer src="./js/common/keyboard.js?v=1"></script>
+</head>
+
+<body class="landing-page">
+  <!-- Keep the logo, page links and account actions available at the top of the site. -->
+  <header class="landing-header">
+  <div class="topbar">
+    <a class="brand" href="#top" aria-label="JetRent ana sayfa"><img class="brand-mark brand-car" src="./assets/header-car-monogram.svg?v=4" alt=""><span>JET<span
+          class="brand-light">RENT</span></span></a>
+    <!-- Jump to a landing page section and identify the selected link for screen readers. -->
+    <nav class="main-nav" aria-label="Ana menü"><a class="active" aria-current="page" href="#top" data-tr="Ana Sayfa"
+        data-en="Home">Home</a><a href="#araclar" data-tr="Araçlar" data-en="Vehicles">Vehicles</a><a
+        href="#search-panel" data-tr="Konumlar" data-en="Locations">Locations</a><a href="#hakkimizda"
+        data-tr="Hakkımızda" data-en="About">About</a><a href="#contact" data-tr="İletişim"
+        data-en="Contact">Contact</a></nav>
+    <div class="nav-actions">
+      <!-- Let visitors change language without opening the account menu. -->
+      <div class="language-menu"><button class="language-switch" id="language-switch" type="button"
+          aria-label="Dil seç"><span class="language-flag" aria-hidden="true"></span><span class="current-language">TR</span></button>
+        <div class="language-options" id="language-options"><button type="button" data-language="tr"><span class="language-flag" aria-hidden="true"></span>TR</button><button
+            type="button" data-language="en"><span class="language-flag" aria-hidden="true"></span>EN</button></div>
+      </div><a class="btn btn-primary nav-login" id="open-login" href="./auth.html?mode=login&amp;v=20261212-5" data-tr="Giriş yap" data-en="Log in">Giriş
+        yap</a><button
+        class="theme-toggle" id="theme-toggle" type="button" aria-label="Açık temaya geç" title="Tema değiştir"><span
+          aria-hidden="true">☼</span></button>
+      <!-- Toggle the compact navigation on smaller screens. -->
+      <button id="menu-button" type="button" aria-label="Menü" aria-haspopup="dialog" aria-controls="mobile-nav" aria-expanded="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- Provide the main destinations when the desktop navigation no longer fits. -->
+  <dialog id="mobile-nav" aria-label="Ana menü">
+    <div class="mobile-nav-panel">
+      <div class="mobile-nav-tools">
+        <button class="mobile-nav-close" type="button" aria-label="Menüyü kapat" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+    </div>
+  </dialog>
+  </header>
+
+  <main id="top">
+    <!-- Introduce the rental service and guide visitors to the search form. -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="pulse"></span> DRIVE YOUR WAY · JETRENT</div>
+        <h1 data-tr="Yolculuğunu<br>Jet<span class=&quot;hero-rent&quot;>Rent</span> ile <em>yaşa.</em>"
+          data-en="Drive Your Journey<br>with Jet<span class=&quot;hero-rent&quot;>Rent</span>">
+          Yolculuğunu<br>Jet<span class="hero-rent">Rent</span> ile <em>yaşa.</em></h1>
+        <p data-tr="Mükemmel aracı kirala, daha fazlasını keşfet ve yolda özgürlüğün tadını çıkar."
+          data-en="Rent the perfect car, explore more, and enjoy the freedom on the road.">Rent the perfect car, explore
+          more, and enjoy the freedom on the road.</p>
+        <div class="hero-actions"><a class="btn btn-primary btn-large" href="#araclar" data-tr="Araçları keşfet →"
+            data-en="Explore Vehicles →">Explore Vehicles →</a><a class="btn btn-primary btn-large" href="#nasil-calisir"
+            data-tr="Araç nasıl kiralanır? →" data-en="How do I rent a car? →">How do I rent a car? →</a></div>
+      </div>
+      <div class="hero-visual" aria-label="Audi, Mercedes-Benz ve BMW araçları">
+        <div class="hero-car-image" id="hero-car-image"></div>
+      </div>
+    </section>
+
+    <!-- Combine a city with pickup and return times before filtering the fleet. -->
+    <section class="quick-search" id="search-panel" aria-label="Araç arama">
+      <label class="booking-field"><span class="booking-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg></span>
+        <div class="booking-control"><span class="booking-caption" aria-hidden="true" data-tr="Konum" data-en="Location">Konum</span><input id="city-search" class="city-search-input" type="text"
+            placeholder="Şehir seçin" autocomplete="off" aria-label="Şehir seçin">
+          <!-- Insert city suggestions as the visitor types. -->
+          <div id="city-options" class="city-options" hidden></div>
+        </div>
+      </label>
+      <label class="booking-field"><span class="booking-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+            <rect x="3.5" y="5" width="17" height="16" rx="3" />
+            <path d="M8 3v4M16 3v4M4 10h16" />
+          </svg></span><span><span class="booking-caption" aria-hidden="true" data-tr="Alış tarihi ve saati" data-en="Pick-up date and time">Alış tarihi ve saati</span><button type="button" class="date-trigger" id="pickup-trigger">Alış tarih ve saati
+            seç</button><input id="pickup-date" type="hidden"></span></label>
+      <label class="booking-field"><span class="booking-icon" aria-hidden="true"><svg viewBox="0 0 24 24">
+            <rect x="3.5" y="5" width="17" height="16" rx="3" />
+            <path d="M8 3v4M16 3v4M4 10h16" />
+          </svg></span><span><span class="booking-caption" aria-hidden="true" data-tr="Teslim tarihi ve saati" data-en="Return date and time">Teslim tarihi ve saati</span><button type="button" class="date-trigger" id="dropoff-trigger">Teslim tarih ve saati
+            seç</button><input id="dropoff-date" type="hidden"></span></label>
+      <div class="search-actions"><button class="btn btn-dark" id="search-cars"><span class="search-glass">⌕</span><span
+            data-tr="Araçları ara" data-en="Search Cars">Search Cars</span></button><button class="btn btn-outline"
+          id="clear-search" type="button" data-tr="Temizle" data-en="Clear">Clear</button></div>
+      <!-- Open the calendar beside the search fields and keep draft dates separate until applied. -->
+      <div class="date-range-picker" id="date-range-picker" hidden></div>
+    </section>
+    <!-- Explain the service benefits before the customer browses offers. -->
+    <section class="benefits reference-benefits" id="hakkimizda">
+      <div class="benefit"><span class="benefit-icon">♢</span>
+        <div>
+          <h3 data-tr="Güvenli Ödeme" data-en="Secure Payment">Secure Payment</h3>
+          <p data-tr="Verileriniz bizimle güvende" data-en="Your data is safe with us">Your data is safe with us</p>
+        </div>
+      </div>
+      <div class="benefit"><span class="benefit-icon">♧</span>
+        <div>
+          <h3 data-tr="7/24 Destek" data-en="24/7 Support">24/7 Support</h3>
+          <p data-tr="Yardım için her zaman yanınızdayız" data-en="We're always here to help">We're always here to help
+          </p>
+        </div>
+      </div>
+      <div class="benefit"><span class="benefit-icon">ϟ</span>
+        <div>
+          <h3 data-tr="Anında Rezervasyon" data-en="Instant Booking">Instant Booking</h3>
+          <p data-tr="Birkaç tıkla rezervasyon yapın" data-en="Book in just a few clicks">Book in just a few clicks</p>
+        </div>
+      </div>
+      <div class="benefit"><span class="benefit-icon">☆</span>
+        <div>
+          <h3 data-tr="En İyi Fiyatlar" data-en="Best Prices">Best Prices</h3>
+          <p data-tr="Daha fazla sürüş, daha az maliyet" data-en="More drive, less cost">More drive, less cost</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Present featured offers in a row of campaign cards. -->
+    <section class="campaign-section" id="kampanyalar" aria-labelledby="campaign-title">
+      <div class="campaign-heading">
+        <h2 id="campaign-title"><span class="campaign-brand">Jet</span><span class="campaign-rent">Rent</span>
+          ayrıcalıkları her zaman sizinle</h2>
+      </div>
+      <div class="campaign-banners" aria-label="JetRent kampanyaları">
+        <article class="campaign-card campaign-card-budget">
+          <svg class="campaign-symbol" aria-hidden="true" viewBox="0 0 68 68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18 49 6l4 12"/><rect x="7" y="18" width="56" height="39" rx="7"/><path d="M63 31H48a7 7 0 0 0 0 14h15"/><circle cx="49" cy="38" r="1"/></svg>
+          <div class="campaign-copy">
+            <span class="campaign-kicker" data-tr="BÜTÇENE UYGUN SEÇENEKLER" data-en="OPTIONS FOR EVERY BUDGET">BÜTÇENE UYGUN SEÇENEKLER</span>
+            <h2 data-tr="Her bütçeye uygun araçlarla yanınızdayız." data-en="We’re here with a car for every budget.">Her bütçeye uygun araçlarla yanınızdayız.</h2>
+            <p data-tr="Hızlı ve kolayca kirala, hemen kullanmaya başla." data-en="Rent quickly and easily, then get going.">Hızlı ve kolayca kirala, hemen kullanmaya başla.</p>
+            <a class="campaign-link" href="#araclar" data-tr="ARAÇLARI KEŞFET" data-en="EXPLORE CARS">ARAÇLARI KEŞFET <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="campaign-card campaign-card-easy">
+          <svg class="campaign-symbol" aria-hidden="true" viewBox="0 0 68 68" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="13" width="50" height="46" rx="7"/><path d="M9 26h50M21 7v12M47 7v12M23 41l8 7 15-15"/></svg>
+          <div class="campaign-copy">
+            <span class="campaign-kicker" data-tr="KOLAYCA REZERVASYON" data-en="BOOKING MADE EASY">KOLAYCA REZERVASYON</span>
+            <h2 data-tr="Telefonundan seç, yola çık." data-en="Choose on your phone and hit the road.">Telefonundan seç, yola çık.</h2>
+            <p data-tr="JetRent’te aracını bul, birkaç adımda rezervasyonunu tamamla." data-en="Find a car on JetRent and book it in just a few steps.">JetRent’te aracını bul, birkaç adımda rezervasyonunu tamamla.</p>
+            <a class="campaign-link" href="#search-panel" data-tr="HEMEN REZERVASYON YAP" data-en="BOOK YOUR RIDE">HEMEN REZERVASYON YAP <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+        <article class="campaign-card campaign-card-offers">
+          <img class="campaign-symbol" src="./assets/campaign-ticket.svg" alt="">
+          <div class="campaign-copy">
+            <span class="campaign-kicker" data-tr="JETRENT FIRSATLARI" data-en="JETRENT SPECIAL OFFERS">JETRENT FIRSATLARI</span>
+            <h2 data-tr="Kampanya fırsatlarını kaçırma!" data-en="Don’t miss our special offers!">Kampanya fırsatlarını kaçırma!</h2>
+            <p data-tr="Sana uygun fırsatlarla bir sonraki yolculuğunu daha avantajlı planla." data-en="Plan your next journey for less with offers picked for you.">Sana uygun fırsatlarla bir sonraki yolculuğunu daha avantajlı planla.</p>
+            <a class="campaign-link" href="#araclar" data-tr="FIRSATLARI KEŞFET" data-en="EXPLORE OFFERS">FIRSATLARI KEŞFET <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Keep filtered results separate from the default discovery list. -->
+    <section class="section fleet-section filtered-results" id="filtered-results" hidden>
+      <div class="section-heading">
+        <div>
+          <h2 id="filtered-title">Filtrelemenize göre araçlar</h2>
+        </div><button class="text-link" id="more-cars" type="button" hidden>Daha fazla gör →</button>
+      </div>
+      <div class="car-grid" id="filtered-grid"></div>
+    </section>
+    <!-- Browse available vehicles and open the full catalog from this section. -->
+    <section class="section fleet-section" id="araclar">
+      <div class="section-heading">
+        <div>
+          <div class="eyebrow eyebrow-dark">JETRENT FİLOSU</div>
+          <h2>Araçlarımızı Keşfet</h2>
+          <p>Şehrine ve planına uygun araçları keşfet.</p>
+        </div><a class="text-link" id="fleet-all-link" href="#hesap-olustur">Tüm araçlara göz at <span>↗</span></a>
+      </div>
+      <div class="filter-row">
+        <div class="filter-pills"><button class="filter-pill active" data-filter="all">Tüm araçlar</button><button
+            class="filter-pill" data-filter="economy">Ekonomik</button><button class="filter-pill"
+            data-filter="comfort">Konfor</button><button class="filter-pill" data-filter="suv">SUV</button></div><span
+          class="results-count" id="results-count">Araçlar yükleniyor…</span>
+      </div>
+      <!-- Insert the current vehicle cards after the catalog request completes. -->
+      <div class="car-grid" id="car-grid">
+        <div class="loading-card">JetRent filosu yükleniyor…</div>
+      </div>
+    </section>
+
+    <!-- Explain vehicle selection, checkout and return in three steps. -->
+    <section class="account-promo rental-guide" id="nasil-calisir" aria-labelledby="rental-guide-title">
+      <header class="rental-guide-heading">
+        <h2 id="rental-guide-title" data-tr="<span class='rental-guide-brand'>Jet<span>Rent</span>’te</span> araç kiralama 3 kolay adımda" data-en="Rent a car in 3 easy steps with <span class='rental-guide-brand'>Jet<span>Rent</span></span>"><span class="rental-guide-brand">Jet<span>Rent</span>’te</span> araç kiralama 3 kolay adımda</h2>
+        <p data-tr="Hesap oluşturmadan aracı teslim etmeye kadar tüm süreç burada." data-en="Everything from creating an account to returning your car, explained.">Hesap oluşturmadan aracı teslim etmeye kadar tüm süreç burada.</p>
+      </header>
+      <div class="rental-guide-steps">
+        <article class="rental-guide-step">
+          <div class="rental-guide-image rental-guide-image-account" role="img" aria-label="Aracının yanında yolculuğa hazırlanan kişiler"></div>
+          <div class="rental-guide-copy">
+            <span class="rental-guide-number" data-tr="01 · ARAÇ VE TARİH SEÇİMİ" data-en="01 · CHOOSE A CAR AND DATES">01 · ARAÇ VE TARİH SEÇİMİ</span>
+            <h3 data-tr="Hesabını oluştur, aracını seç." data-en="Create an account and choose your car.">Hesabını oluştur, aracını seç.</h3>
+            <p data-tr="Web sitemizden veya uygulamamızdan hesabını oluşturup giriş yap. Müsait olan herhangi bir aracı seç; takvimden alış ve teslim gününü ve saatini belirleyerek seçtiğin aralıkta uygun olup olmadığını kontrol et." data-en="Create an account and log in on our website or app. Choose any available car, then select your pick-up and return dates and times in the calendar to check availability for your chosen period.">Web sitemizden veya uygulamamızdan hesabını oluşturup giriş yap. Müsait olan herhangi bir aracı seç; takvimden alış ve teslim gününü ve saatini belirleyerek seçtiğin aralıkta uygun olup olmadığını kontrol et.</p>
+            <!-- Start registration from the rental guide. -->
+            <button class="btn btn-primary btn-large" id="promo-signup" type="button" data-tr="HESAP OLUŞTUR / GİRİŞ YAP <span aria-hidden='true'>↗</span>" data-en="CREATE ACCOUNT / LOG IN <span aria-hidden='true'>↗</span>">HESAP OLUŞTUR / GİRİŞ YAP <span aria-hidden="true">↗</span></button>
+          </div>
+        </article>
+        <article class="rental-guide-step">
+          <div class="rental-guide-image rental-guide-image-payment" role="img" aria-label="Kiralama öncesi aracı inceleyen müşteri ve görevli"></div>
+          <div class="rental-guide-copy">
+            <span class="rental-guide-number" data-tr="02 · ÖDEME VE PROVİZYON" data-en="02 · PAYMENT AND DEPOSIT">02 · ÖDEME VE PROVİZYON</span>
+            <h3 data-tr="Ücretleri gör, ödemeni tamamla." data-en="Review the charges and complete payment.">Ücretleri gör, ödemeni tamamla.</h3>
+            <p data-tr="Ödeme özetinde seçtiğin süreye ait kiralama ücretini, hizmet bedelini ve provizyon tutarını görürsün. Gecikme, ceza veya araçta hasar yoksa provizyonun 1 hafta içinde iade edilir. İade bu süre içinde hesabına geçmezse destek ekibimize ulaş." data-en="Your payment summary shows the rental charge for your selected period, the service fee and the security deposit. If there is no late return, penalty or vehicle damage, the deposit is refunded within one week. Contact support if it has not reached your account by then.">Ödeme özetinde seçtiğin süreye ait kiralama ücretini, hizmet bedelini ve provizyon tutarını görürsün. Gecikme, ceza veya araçta hasar yoksa provizyonun 1 hafta içinde iade edilir. İade bu süre içinde hesabına geçmezse destek ekibimize ulaş.</p>
+          </div>
+        </article>
+        <article class="rental-guide-step">
+          <div class="rental-guide-image rental-guide-image-return" role="img" aria-label="Yolculuğa çıkan kişiler ve araçları"></div>
+          <div class="rental-guide-copy">
+            <span class="rental-guide-number" data-tr="03 · KİRALAMA VE İADE" data-en="03 · RENTAL AND RETURN">03 · KİRALAMA VE İADE</span>
+            <h3 data-tr="Kiralamanın durumunu takip et" data-en="Track your rental status">Kiralamanın durumunu takip et</h3>
+            <p data-tr="Planlanan alış saati ile yönetici onayı ayrı gösterilir. İptal talebi onaylanana kadar rezervasyonun geçerlidir. “İadeyi bildir” işlemi yöneticiyi bilgilendirir. İade onaylandığında kiralama tamamlanır. Geç iadede ek ücret uygulanabilir." data-en="The scheduled pick-up time and approval are shown separately. Your reservation stays valid until cancellation is approved. “Report return” notifies the administrator. The rental ends when the return is confirmed. Late returns may incur an extra charge.">Planlanan alış saati ile yönetici onayı ayrı gösterilir. İptal talebi onaylanana kadar rezervasyonun geçerlidir. “İadeyi bildir” işlemi yöneticiyi bilgilendirir. İade onaylandığında kiralama tamamlanır. Geç iadede ek ücret uygulanabilir.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Group the support links, service information and privacy notice. -->
+  <footer class="footer" id="contact">
+    <div class="footer-main">
+      <div class="footer-brand-column"><a class="brand" href="#top"><img class="brand-mark brand-car" src="./assets/header-car-monogram.svg?v=4" alt=""><span>JET<span class="brand-light">RENT</span></span></a><p data-tr="Yolun açık olsun." data-en="Enjoy the open road.">Yolun açık olsun.</p></div>
+      <div class="footer-column"><h2 data-tr="Hızlı erişim" data-en="Quick links">Hızlı erişim</h2><a href="#nasil-calisir" data-tr="Araç nasıl kiralanır?" data-en="How it works">Araç nasıl kiralanır?</a><a href="#araclar" data-tr="Araçları keşfet" data-en="Explore vehicles">Araçları keşfet</a><button type="button" id="footer-signup" data-tr="Hesap oluştur / Giriş yap" data-en="Create account / Log in">Hesap oluştur / Giriş yap</button></div>
+      <div class="footer-column"><h2 data-tr="Destek & İletişim" data-en="Support & contact">Destek & İletişim</h2><a href="tel:+908503467368">+90 (850) 346 7368</a><a href="mailto:infojetrent@gmail.com">infojetrent@gmail.com</a><a href="https://wa.me/908503467368" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
+      <div class="footer-column"><h2 data-tr="Yasal" data-en="Legal">Yasal</h2><a href="#privacy" data-tr="Gizlilik Politikası" data-en="Privacy Policy">Gizlilik Politikası</a></div>
+    </div>
+    <div class="footer-bottom"><span>© <span id="year"></span> JetRent. <span data-tr="Tüm Hakları Saklıdır." data-en="All rights reserved.">Tüm Hakları Saklıdır.</span></span><details class="footer-privacy" id="privacy"><summary data-tr="Gizlilik Politikamız" data-en="Our privacy policy">Gizlilik Politikamız</summary><p data-tr="Hesap ve kiralama işlemleriniz için paylaştığınız bilgiler hizmet sunmak ve sizinle iletişim kurmak amacıyla kullanılır. Gizlilikle ilgili talepleriniz için infojetrent@gmail.com adresinden bize ulaşabilirsiniz." data-en="Information you provide for your account and rentals is used to provide the service and contact you. For privacy requests, contact us at infojetrent@gmail.com.">Hesap ve kiralama işlemleriniz için paylaştığınız bilgiler hizmet sunmak ve sizinle iletişim kurmak amacıyla kullanılır. Gizlilikle ilgili talepleriniz için infojetrent@gmail.com adresinden bize ulaşabilirsiniz.</p></details></div>
+  </footer>
+  <!-- Return to the top without resetting the search. -->
+  <button class="back-to-top" id="back-to-top" type="button" aria-label="Sayfanın başına dön" title="Yukarı çık">↑</button>
+
+  <div class="toast" id="toast" role="status"></div>
+</body>
+
+</html>

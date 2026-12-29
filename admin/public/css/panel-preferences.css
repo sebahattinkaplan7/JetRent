@@ -1,0 +1,129 @@
+/* Set the basic page dimensions and inherited styles before component rules apply. */
+html[data-mode=dark]{color-scheme:dark;background:#0d182a;color:#e3edff}
+html[data-mode=dark] body{background:#0d182a;color:#e3edff}
+[data-mode=dark] :is(.panel,.column,[data-queue],.admin-dialog,.feedback-dialog,.campaign,dialog,.map-shell.map-modal-open,.fuel-type-options,.transmission-options,.autocomplete-list,.autocomplete-items,#placeResults){
+    color:#e3edff!important;background:#17263d!important;border-color:#2f4462!important;box-shadow:0 8px 26px #040b171f
+}
+[data-mode=dark] :is(input:not([type=checkbox]):not([type=radio]),select,textarea,.fuel-type-picker>button,.transmission-picker-wrap>button,#pickEnd,.return-condition,.rate-item,.approval-nav button:not([aria-pressed=true]),.map-search,#mapAddressSearch input){
+    background:#0f1c30!important;color:#e5efff!important;border-color:#384f70!important
+}
+[data-mode=dark] :is(.rate-section,th,.badge,.approval-nav b,.times button,.quick button,.days button:not(.selected),.fuel-type-options label:hover,.transmission-options label:hover,#placeResults [role=option]:hover,#placeResults [aria-selected=true]){
+    background:#213751!important;color:#daebff!important;border-color:#374f70!important
+}
+[data-mode=dark] :is(h1,h2,h3,.panel label,.column td,.admin-dialog-message,.feedback-dialog p,.jr-wordmark,.campaign-title,.check,#reference-result,.rate-item label){color:#e0eaff!important}
+[data-mode=dark] :is(.help,.info,.empty,.campaign-sub,.approval-head p,.status,#placeResults small){color:#aec4e1!important}
+[data-mode=dark] :is(td,th,tr,table){border-color:#344c6c!important}
+[data-mode=dark] :is(td,tbody tr){background:#17263d!important}
+[data-mode=dark] tbody tr:hover td{background:#1d324e!important}
+[data-mode=dark] ::placeholder{color:#97accb;opacity:1}
+/* Arrange vehicle information so photo, price and actions can be compared across listings. */
+[data-mode=dark] #vehicle-map{background:#192c43;border-color:#374e6b}
+[data-mode=dark] #vehicle-map .leaflet-tile-pane{filter:invert(.93) hue-rotate(180deg) brightness(1.35) saturate(.8)}
+[data-mode=dark] #mapShell :is(.map-action,.leaflet-control-zoom a,.leaflet-control-attribution,.place-label){background:#1d334f;color:#deedff;border-color:#395371}
+[data-mode=dark] #vehicle-map .leaflet-control-attribution a{color:#cae1ff}
+
+[data-mode=dark] #vehicle-map .locate-me{background:#203b5f;color:#9bcaff;border-color:#385677}
+
+/* JetRent vehicle and campaign editors */
+body.editor {
+  --line:#dce5f1; --ink:#162d4d; --muted:#596e89; --soft:#f5f8fd;
+  --accent:#155ecc; --tint:#eaf2ff; --danger:#be2940; --rose:#fff0f2;
+  margin:0; padding:clamp(14px,2vw,32px); color:var(--ink);
+  background:#f3f6fb; font:14px/1.45 "Segoe UI",system-ui,sans-serif;
+}
+[data-mode=dark] body.editor {
+  --line:#344b69; --ink:#e6efff; --muted:#b2c4dc; --soft:#112036;
+  --accent:#91bdff; --tint:#223f63; --rose:#462638; --danger:#ffacb7;
+  background:#0d182a;
+}
+.editor .page,.editor .container { width:100%; max-width:1240px; margin:auto }
+.editor .container,.editor .grid {
+  display:grid; align-items:start; gap:22px;
+  grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);
+}
+.editor .grid { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) }
+.editor .panel,.editor .preview {
+  box-sizing:border-box; min-width:0; width:100%; border-radius:20px;
+  border:1px solid var(--line); box-shadow:0 5px 20px #142d5009,0 1px 3px #142d5005;
+}
+.editor .panel { padding:clamp(17px,1.85vw,26px) }
+.editor .panel>h2 {
+  display:flex; align-items:center; gap:12px; font-weight:700; letter-spacing:-.025em;
+  font-size:20px; color:var(--ink); margin:0 0 20px!important;
+  padding-bottom:16px; border-bottom:1px solid var(--line);
+}
+.editor h2 svg {
+  box-sizing:content-box; flex:none; padding:9px; border-radius:12px;
+  color:var(--accent); background:var(--tint);
+}
+.editor .vehicle-panel+.panel h2 svg { color:var(--danger); background:var(--rose) }
+.editor .panel form :is(input:not([type=checkbox],[type=radio],[type=file],#acikAdres),select,textarea,.fuel-type-picker>button,.transmission-picker-wrap>button) {
+  box-sizing:border-box; width:100%; min-width:0; height:45px; margin:0;
+  border:1px solid #cfdced; border-radius:11px; background:#fbfdff;
+  font:inherit; color:var(--ink); padding:10px 12px; transition:border-color .15s,box-shadow .15s;
+}
+.editor .panel form #aciklama { height:94px; resize:vertical }
+.editor .panel form :is(input,textarea,select,button):focus-visible {
+  outline:2px solid #3888ef; outline-offset:2px;
+}
+.editor .panel ::placeholder { color:var(--muted); opacity:1 }
+.editor form>button[type=submit],.editor .delete {
+  min-height:46px; border:none; border-radius:11px; margin:0; cursor:pointer;
+  background:#1365da; color:white; font:650 15px "Segoe UI",sans-serif;
+}
+.editor #aracSilForm>button,.editor .delete { background:var(--rose); color:var(--danger); border:1px solid color-mix(in srgb,var(--danger) 25%,transparent) }
+.editor form>button[type=submit]:hover { background:#094eb3 }
+.editor #aracSilForm>button:hover,.editor .delete:hover { background:#c52641; color:white }
+.editor .delete { min-height:34px; height:34px; font-size:13px; padding:0 15px }
+.editor #aracSilForm,.editor .fields { display:grid; grid-template-columns:minmax(0,1fr); gap:14px }
+/* Arrange related form fields within the current panel. */
+.editor #aracSilForm .input-wrapper,.editor #aracForm .input-wrapper:not(.address-input-wrap) { margin:0; min-width:0 }
+.editor #aracForm :is(.location-fields,.plate-fuel-group,.car-identity-grid,.transmission-picker-wrap) {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:0 0 12px;
+}
+.editor #aracForm .transmission-picker-wrap { display:block }
+.editor #mapShell:not(.map-modal-open) { height:clamp(255px,25vw,330px); margin-bottom:16px }
+.editor .rate-section { background:var(--soft); padding:16px; border-radius:15px; margin:20px 0 16px; border:1px solid var(--line) }
+.editor .rate-section h3 { font-size:16px; margin-bottom:14px }
+.editor .rate-item { padding:13px; border-radius:12px; border-color:var(--line) }
+.editor .rate-item label { font-size:13px; color:var(--muted) }
+.editor #fileInput { box-sizing:border-box; width:100%; border:1px dashed #8aa9d3; padding:12px; background:var(--soft); border-radius:12px }
+.editor #fileInput::file-selector-button { background:var(--tint); color:var(--accent); border:0; padding:9px 12px; border-radius:8px; cursor:pointer; font-weight:600 }
+.editor #aracForm>small { font-size:13px; color:var(--muted) }
+.editor .top { gap:16px; margin-bottom:20px }
+.editor .top h1 { padding-left:16px; border-left:1px solid var(--line); font-size:20px }
+.editor .top .jr-wordmark { font-size:27px }
+/* Distinguish the offer details and coupon action from normal vehicle pricing. */
+.editor .campaign-side { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:20px }
+.editor .preview { margin:0; background:white }
+[data-mode=dark] .editor .preview { background:#17263d }
+.editor .preview-body { padding:18px }
+.editor .preview-body b { font-size:17px }
+.editor .preview-code { max-width:43%; min-width:0; background:var(--soft); color:var(--accent) }
+.editor .preview-code strong:empty { display:none }
+.editor .preview-code strong { font-size:15px }
+.editor .fields>.end-head { padding-top:18px; margin-top:4px; border-top:1px solid var(--line); font-size:15px }
+.editor .help,.editor .info,.editor .preview-body small,.editor .campaign-sub { color:var(--muted); font-size:13px }
+.editor .check { padding:12px; border-radius:10px; background:var(--soft); cursor:pointer }
+.editor .check input { flex:none; accent-color:#1365da }
+.editor .status:empty { display:none }
+.editor .campaign { gap:15px; padding:16px; border-radius:14px; overflow-wrap:anywhere; border-color:var(--line) }
+.editor .campaign-head:last-child { border-top:1px dashed var(--line); padding-top:13px; flex-wrap:wrap; align-items:center }
+.editor .campaign-head small { font-size:13px; color:var(--muted) }
+.editor .campaign-head small:first-child { color:var(--accent); font-weight:650 }
+.editor .badge { flex:none; color:var(--accent); background:var(--tint); padding:5px 10px }
+@media(max-width:880px) {
+  .editor .grid,.editor .container { grid-template-columns:minmax(0,1fr) }
+  .editor .page,.editor .container { max-width:680px }
+}
+@media(max-width:550px) {
+  body.editor { padding:10px }
+  .editor .panel { padding:14px; border-radius:16px }
+  .editor .panel>h2 { font-size:17px; gap:9px }
+  .editor .top { gap:9px }
+  .editor .top h1 { font-size:16px; padding-left:9px }
+  .editor .top .jr-wordmark { font-size:22px }
+  .editor #aracForm :is(.location-fields,.plate-fuel-group,.car-identity-grid,.rate-grid),.editor .row { grid-template-columns:minmax(0,1fr) }
+  .editor .preview-body { padding:12px; flex-wrap:wrap }
+  .editor .preview-code { max-width:100% }
+}

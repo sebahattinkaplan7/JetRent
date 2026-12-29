@@ -1,0 +1,1729 @@
+/* Keep filter choices and sorting controls aligned with their result list. */
+.mobile-filter-toggle, .mobile-search-toggle, .member-nav-icon-frame, .member-nav-short { display: none; }
+
+.brand-car {
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.booking-caption, .landing-header #menu-button { display: none; }
+.auth-page-body #auth-theme-toggle { display: none !important; }
+.landing-header #theme-toggle svg {
+  display: block;
+  width: 19px;
+  height: 19px;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Arrange account fields and actions inside the sign-in and registration area. */
+.landing-header .topbar #open-login { background: #1769df; color: #fff; }
+.landing-header .topbar #open-login:hover { background: #1258bc; }
+.language-flag {
+  display: inline-block;
+  flex: none;
+  width: 21px;
+  height: 14px;
+  border-radius: 2px;
+  background: url('../assets/flag-tr.svg') center / 100% 100% no-repeat;
+  box-shadow: 0 0 0 1px #13263c1a;
+}
+html[lang="en"] .language-switch .language-flag,
+:is(.language-options, .profile-language-options) [data-language="en"] .language-flag { background-image: url('../assets/flag-gb.svg'); }
+.language-options button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+/* Align navigation actions and keep the active destination easy to identify. */
+#profile-menu-toggle .profile-avatar {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+#profile-menu-toggle .profile-avatar svg { display: block; width: 19px; height: 19px; fill: currentColor; }
+.profile-preferences {
+  display: grid;
+  gap: 7px;
+  padding: 8px 0;
+  border-block: 1px solid #dce6f2;
+  color: #33465d;
+}
+.profile-preference {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+/* Make language and appearance controls readable beside the navigation links. */
+.profile-preference + .profile-preference { border-top: 1px solid #dce6f2; padding-top: 7px; }
+.profile-language-options {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-width: 0;
+  padding: 3px;
+  border-radius: 12px;
+  background: #eef3fa;
+}
+.profile-language-options::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: 9px;
+  background: #1769df;
+  transition: transform .2s ease;
+}
+.profile-language-options[data-active-language="en"]::before { transform: translateX(100%); }
+@media (prefers-reduced-motion: reduce) { .profile-language-options::before { transition: none; } }
+/* Keep both language choices usable on compact profile screens. */
+.profile-language-options button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 47px;
+  height: 38px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  box-shadow: none;
+  font-size: 11px;
+}
+.profile-language-options .language-flag { width: 15px; height: 10px; }
+.profile-language-options button[aria-pressed="true"] {
+  color: #fff;
+}
+#profile-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #cedced;
+  border-radius: 50%;
+  transform: none;
+}
+#profile-theme-toggle svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Adjust surfaces, text and borders for the selected color scheme. */
+body[data-theme="dark"] .profile-preferences { border-color: #334965; color: #e2eaf2; }
+body[data-theme="dark"] .profile-preference + .profile-preference { border-color: #334965; }
+body[data-theme="dark"] .profile-language-options { background: #25354a; }
+.vehicle-detail-back svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#vehicle-search-fields, #vehicle-filter-fields { display: contents; }
+.mobile-filter-error[hidden] { display: none; }
+.member-topnav .member-nav > :is(.member-nav-label, .member-nav-short) {
+  width: auto;
+  max-width: 100%;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+}
+/* Position the map controls and overlays relative to the visible map area. */
+#view-map .map-carousel-card .car-map-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 5px;
+}
+#view-map .map-carousel-card .car-map-facts > .car-map-fact {
+  display: grid;
+  grid-column: auto;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid #dce6f2;
+  border-radius: 10px;
+  background: #f3f7fc;
+  text-align: center;
+}
+#view-map .map-carousel-card .car-map-fact > :is(small, b) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  line-height: 1.2;
+}
+#view-map .map-carousel-card .car-map-fact > small { color: #536a85; font-size: 10px; }
+#view-map .map-carousel-card .car-map-fact > b { color: #162c48; font-size: 12px; }
+#view-map .map-carousel-card .car-map-fact > .car-map-deposit { color: #1766d5; }
+#view-map .map-carousel-card .car-map-fact:first-child > b { text-transform: capitalize; }
+#view-map .map-carousel-card .car-map-facts > .car-map-fact-icon {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  text-align: start;
+}
+#view-map .map-carousel-card .car-map-fact-icon .car-fact-icon {
+  display: grid;
+  width: 21px;
+  height: 21px;
+  place-items: center;
+  color: #3475c9;
+  background: #e5effd;
+}
+#view-map .map-carousel-card .car-map-fact-icon svg { width: 15px; height: 15px; }
+body[data-theme="dark"] #view-map .map-carousel-card .car-map-fact-icon .car-fact-icon { background: #283e5d; color: #a4c9ff; }
+#view-map .map-canvas-column .vehicle-map { background: #e5edf1; }
+body[data-theme="dark"] #view-map .map-canvas-column .vehicle-map { background: #273b49; }
+body[data-theme="dark"] #view-map .map-carousel-card .car-map-fact { border-color: #344965; background: #19293e; }
+body[data-theme="dark"] #view-map .map-carousel-card .car-map-fact > small { color: #aabed7; }
+body[data-theme="dark"] #view-map .map-carousel-card .car-map-fact > b { color: #e9f1fc; }
+body[data-theme="dark"] #view-map .map-carousel-card .car-map-fact > .car-map-deposit { color: #a4c9ff; }
+/* Keep the saved state visible on the vehicle or its favorite action. */
+#view-favorites.favorites-view { --favorites-inset: clamp(8px, 1.25vw, 18px); max-width: 1440px; padding-inline: 0; }
+#view-favorites .favorites-controls-row > h1 { margin-inline-start: var(--favorites-inset); }
+#view-favorites #favorite-grid { padding-inline: var(--favorites-inset); }
+#view-favorites .favorites-controls-row .favorites-availability { display: flex; gap: 8px; }
+#view-vehicles .availability-filters .availability-filter,
+#view-favorites .favorites-availability .favorite-status-filter {
+  box-sizing: border-box;
+  width: auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 13px;
+}
+#view-vehicles .availability-filters .availability-dot,
+#view-favorites .favorites-availability .availability-dot { flex: none; width: 12px; height: 12px; }
+
+@media (max-width: 760px), (max-width: 950px) and (max-height: 520px) and (pointer: coarse) {
+  /* In this layout, define shared colors and measurements so related controls use the same values. */
+  :root {
+    --phone-left: max(12px, env(safe-area-inset-left));
+    --phone-right: max(12px, env(safe-area-inset-right));
+    --phone-top: env(safe-area-inset-top, 0px);
+    --phone-bottom: env(safe-area-inset-bottom, 0px);
+    --phone-header: 60px;
+    --phone-surface: #fff;
+    --phone-surface-soft: #f3f7fc;
+    --phone-line: #dce6f2;
+    --phone-text: #182d48;
+    --phone-muted: #546982;
+    --phone-accent: #1d62b5;
+  }
+  body[data-theme="dark"] {
+    --phone-surface: #172437;
+    --phone-surface-soft: #111d2e;
+    --phone-line: #334965;
+    --phone-text: #edf4ff;
+    --phone-muted: #b9cbe1;
+    --phone-accent: #a4c9ff;
+  }
+
+  .topbar, .member-header {
+    position: sticky;
+    top: 0;
+    left: auto;
+    right: auto;
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    min-height: calc(var(--phone-header) + var(--phone-top));
+    padding: var(--phone-top) var(--phone-right) 0 var(--phone-left);
+    transform: none;
+    gap: 4px;
+  }
+
+  /* In this layout, balance the opening text and artwork around the main rental search. */
+  .landing-page { --phone-header: 54px; }
+  .landing-header { position: sticky; top: 0; z-index: 3000; }
+  .landing-header .topbar {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    box-sizing: border-box;
+    margin-inline: 0;
+  }
+  .topbar .main-nav { display: none; }
+  .topbar > .brand, .member-header > .member-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+    width: auto;
+    margin: 0;
+    font-size: clamp(16px, 4.8vw, 22px);
+    letter-spacing: -.035em;
+  }
+  .topbar > .brand .brand-mark.brand-car, .member-header .member-mark {
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+  }
+
+  .topbar > .nav-actions, .member-header .member-header-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    gap: 2px;
+  }
+  .topbar .language-switch {
+    min-width: 51px;
+    min-height: 44px;
+    padding: 0 5px;
+    font-size: 10px;
+    gap: 3px;
+  }
+  .language-switch .language-flag { width: 16px; height: 11px; }
+  .landing-page .topbar #open-login {
+    height: 31px;
+    min-height: 31px;
+    padding: 4px clamp(8px, 2vw, 13px);
+    border-radius: 13px;
+    font-size: clamp(11px, 3.3vw, 13px);
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  /* In this layout, place notification content near the inbox control and distinguish its current state. */
+  .topbar #theme-toggle,
+  .member-header #notification-toggle {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 40px;
+    width: 40px;
+    min-width: 40px;
+    height: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0;
+  }
+  .landing-header .topbar :is(#language-switch, #theme-toggle) {
+    height: 34px;
+    min-height: 34px;
+  }
+  .landing-header .topbar #theme-toggle { width: 34px; min-width: 34px; flex-basis: 34px; }
+  .landing-header :is(#menu-button, .mobile-nav-close) {
+    display: grid;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid var(--phone-line);
+    border-radius: 10px;
+    color: var(--phone-text);
+    background: var(--phone-surface);
+    cursor: pointer;
+  }
+  .landing-header :is(#menu-button, .mobile-nav-close) svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.45;
+    stroke-linecap: round;
+  }
+  html:has(#mobile-nav[open]) { overflow: hidden; }
+  .landing-header #mobile-nav {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(100vw, clamp(148px, 62vw, 340px));
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-inline-start: 1px solid var(--phone-line);
+    border-radius: 20px 0 0 20px;
+    color: var(--phone-text);
+    background: var(--phone-surface);
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    box-shadow: -10px 0 34px #0b1c352b;
+  }
+  #mobile-nav[open] { animation: mobile-nav-enter 180ms ease-out; }
+  #mobile-nav::backdrop { background: #101c324d; }
+  #mobile-nav .mobile-nav-panel {
+    display: grid;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-height: 100%;
+    padding: calc(12px + var(--phone-top)) max(8px, var(--phone-right)) calc(14px + var(--phone-bottom)) clamp(8px, 3vw, 16px);
+  }
+  /* Place account and preference controls inside the compact navigation menu. */
+  #mobile-nav .mobile-nav-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--phone-line);
+  }
+  #mobile-nav #theme-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--phone-line);
+    border-radius: 50%;
+    background: var(--phone-surface-soft);
+    color: var(--phone-text);
+  }
+  #mobile-nav .main-nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    margin: 0;
+    gap: 4px;
+  }
+  #mobile-nav .main-nav a {
+    display: grid;
+    align-content: center;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px clamp(6px, 2vw, 12px);
+    border: 0;
+    border-inline-start: 3px solid transparent;
+    border-radius: 10px;
+    color: var(--phone-text);
+    font-size: clamp(.875rem, 3.8vw, 1rem);
+    font-weight: 650;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    transform: none;
+  }
+  #mobile-nav .main-nav a:is(.active, :focus-visible, :hover) {
+    color: var(--phone-accent) !important;
+    background: var(--phone-surface-soft);
+    box-shadow: none;
+  }
+  #mobile-nav .main-nav a.active { border-inline-start-color: var(--phone-accent); }
+  #mobile-nav .main-nav a::after { display: none; }
+  /* In this layout, keep search inputs and matching suggestions close together. */
+  #top, #search-panel, #araclar, #nasil-calisir, #hakkimizda, #contact {
+    scroll-margin-top: calc(var(--phone-header) + var(--phone-top) + 8px);
+  }
+  .landing-page .hero {
+    display: grid;
+    grid-template: auto auto / minmax(0, 1fr);
+    width: calc(100% - var(--phone-left) - var(--phone-right));
+    max-width: 800px;
+    min-height: 0;
+    height: auto;
+    margin: 10px auto 0;
+    padding: 0;
+    border-radius: 17px;
+    overflow: hidden;
+  }
+  .landing-page .hero::before, .landing-page .hero::after { grid-area: 1 / 1; inset: 0; }
+  .hero .hero-copy {
+    position: relative;
+    inset: auto;
+    transform: none;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 15px max(18px, var(--phone-right)) 11px max(18px, var(--phone-left));
+  }
+  .hero .hero-copy .eyebrow { display: none; }
+  .hero .hero-copy h1 { margin-block: 0 8px; font-size: clamp(30px, 8.5vw, 52px); line-height: 1.09; overflow-wrap: anywhere; }
+  .hero .hero-copy p { max-width: 40ch; margin-block: 0; font-size: 15px; line-height: 1.5; }
+  .landing-page .hero-copy > .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    margin: 12px 0 4px;
+  }
+  .landing-page .hero-copy > .hero-actions .btn { flex: 1 1 116px; min-width: 0; min-height: 44px; margin: 0; padding: 8px; font-size: 12px; line-height: 1.3; white-space: normal; text-align: center; }
+  .landing-page .hero > .hero-visual {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: clamp(126px, 44vw, 285px);
+    margin: 0;
+  }
+  body.landing-page[data-theme] .hero > .hero-visual .hero-car-image {
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    mix-blend-mode: normal;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+  body.landing-page[data-theme="light"], body.landing-page[data-theme="light"] #top { background: #fff; }
+  body[data-theme="dark"].landing-page #top {
+    background: radial-gradient(ellipse at top right, #213653, transparent 470px), var(--phone-surface-soft);
+  }
+  .landing-page main#top > #search-panel {
+    width: calc(100% - var(--phone-left) - var(--phone-right));
+    max-width: 570px;
+    margin: 12px auto 18px;
+    box-shadow: 0 10px 26px #17375616;
+  }
+  /* Keep the return button accessible near the screen edge. */
+  .back-to-top { right: var(--phone-right); bottom: calc(var(--phone-bottom) + 12px); }
+  .footer { padding-left: max(18px, var(--phone-left)); padding-right: max(18px, var(--phone-right)); padding-bottom: calc(18px + var(--phone-bottom)); }
+
+  #search-panel.quick-search, #view-map #map-search-slot > #search-panel.quick-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+    min-width: 0;
+    min-height: 0;
+    padding: 8px 10px;
+    border-radius: 16px;
+  }
+  #search-panel .booking-field:first-of-type, #search-panel .search-actions { grid-column: 1 / -1; }
+  #search-panel .booking-field {
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    min-height: 62px;
+    padding: 6px 2px 7px;
+    border: 0;
+    border-bottom: 1px solid var(--phone-line);
+    border-radius: 0;
+    background: transparent;
+  }
+  #search-panel .booking-field > :last-child,
+  #search-panel .booking-control { flex: 1 1 auto; min-width: 0; }
+  #search-panel .booking-icon {
+    display: grid;
+    flex: none;
+    width: 41px;
+    height: 41px;
+    place-items: center;
+    border-radius: 10px;
+    color: var(--phone-accent);
+    background: var(--phone-surface-soft);
+  }
+  #search-panel .booking-icon svg { width: 19px; height: 21px; }
+  #search-panel .booking-control > .booking-caption {
+    display: block;
+    color: var(--phone-muted);
+    font-size: 11px;
+    font-weight: 750;
+    line-height: 1.2;
+  }
+  #search-panel .date-trigger {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 31px;
+    padding: 0;
+    font-size: 13px;
+    line-height: 1.25;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  #search-panel .search-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 4px 0 0; }
+  #search-panel .search-actions .btn { width: 100%; min-height: 44px; min-width: 0; padding: 4px 8px; font-size: 12px; white-space: normal; }
+  #search-panel .search-actions #clear-search { order: -1; }
+  /* In this layout, group the available dates and time controls and distinguish the current selection. */
+  #date-range-picker { max-width: calc(100vw - var(--phone-left) - var(--phone-right)); }
+
+  .member-page { --member-nav-offset: calc(var(--phone-bottom) + 8px); --member-nav-clearance: calc(var(--member-nav-offset) + 84px); }
+  .member-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto; }
+  .member-header > .member-brand, .member-header > .member-header-actions { grid-row: 1; min-height: 50px; }
+  .member-header > .member-header-actions { grid-column: 2; margin-inline-end: 10px; gap: 8px; }
+  .member-header #profile-menu-toggle {
+    display: inline-flex;
+    min-height: 44px;
+    min-width: 0;
+    width: auto;
+    gap: 5px;
+    padding-inline: 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  #profile-menu-toggle .profile-avatar { display: grid; width: 17px; height: 17px; place-items: center; margin: 0; }
+  #profile-menu-toggle .profile-avatar svg { display: block; width: 17px; height: 17px; }
+  .member-page .member-header > .member-topnav {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    position: fixed;
+    inset: auto var(--phone-right) var(--member-nav-offset) var(--phone-left);
+    transform: none;
+    gap: 2px;
+    height: auto;
+    min-height: 0;
+    min-width: 0;
+    width: auto;
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 3px 4px;
+    border: 1px solid #d6e1f3;
+    border-radius: 22px;
+    background: #e7edfa;
+    box-shadow: 0 8px 22px #1d395330;
+    align-items: stretch;
+    pointer-events: auto;
+    overflow: visible;
+  }
+  body.member-page[data-theme="dark"] .member-header > .member-topnav { background: #1b2a3e; border-color: #344965; }
+  /* Adapt the member navigation links to the available touch area. */
+  .member-page .member-topnav .member-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    height: auto;
+    margin: 0;
+    min-width: 0;
+    min-height: 58px;
+    border-radius: 10px;
+    padding: 4px 2px;
+    font-size: clamp(10px, 2.9vw, 13px);
+    text-align: center;
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .member-page .member-topnav .member-nav.active {
+    color: #2d55a1;
+    background: transparent;
+    box-shadow: none;
+    font-weight: 800;
+  }
+  body.member-page[data-theme="dark"] .member-topnav .member-nav.active { color: #d7e7ff; }
+  .member-page .member-topnav .member-nav-icon-frame {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(42px, 13vw, 50px);
+    max-width: 100%;
+    height: 41px;
+    border-radius: 15px;
+    color: #4e7774;
+  }
+  body.member-page[data-theme="dark"] .member-nav-icon-frame { color: #b2c7cc; }
+  .member-page .member-topnav .member-nav.active .member-nav-icon-frame {
+    color: #fff;
+    background: #4f79d3;
+  }
+  .member-page .member-topnav .member-nav.active .mobile-nav-icon { color: #fff; }
+  body.member-page[data-theme="dark"] .member-topnav .member-nav.active .member-nav-icon-frame { color: #fff; }
+  /* In this layout, separate support links and site information from the main page content. */
+  .member-page .member-footer { padding-bottom: calc(var(--member-nav-clearance) + 14px); }
+  .member-header .member-topnav .member-nav[data-view="campaigns"] .member-nav-label,
+  .member-header .member-topnav .member-nav[data-view="rentals"] .member-nav-label { display: none; }
+  .member-nav-short { display: inline; }
+  .member-nav-icon-frame .mobile-nav-icon { display: block; width: 23px; height: 23px; color: inherit; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .member-nav-icon-frame .member-car-symbol {
+    width: 32px;
+    height: 14px;
+    background: currentColor;
+    -webkit-mask: url('../assets/map-car.svg?v=3') center / contain no-repeat;
+    mask: url('../assets/map-car.svg?v=3') center / contain no-repeat;
+  }
+  .member-nav-icon-frame :is(.member-map-symbol, .member-campaign-symbol) {
+    width: 24px;
+    height: 24px;
+    background: currentColor;
+    -webkit-mask: var(--member-nav-graphic) center / contain no-repeat;
+    mask: var(--member-nav-graphic) center / contain no-repeat;
+  }
+  .member-map-symbol { --member-nav-graphic: url('../assets/nav-map-pin.svg'); }
+  /* In this layout, distinguish the offer details and coupon action from normal vehicle pricing. */
+  .member-campaign-symbol { --member-nav-graphic: url('../assets/nav-coupon.svg'); }
+  .member-header .notification-menu { position: static; }
+  .member-header .notification-panel:not([hidden]) {
+    top: calc(var(--phone-top) + 50px);
+    right: calc(var(--phone-right) + 6px);
+    display: grid;
+    transform: none;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(320px, calc(100% - var(--phone-left) - var(--phone-right) - 24px));
+    max-height: min(440px, 70vh);
+    max-height: min(440px, 70dvh);
+    padding: 0;
+    overflow: auto;
+    border-radius: 17px;
+  }
+  .member-header .notification-panel h2 {
+    margin: 0;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--phone-line);
+    font-size: 14px;
+  }
+  /* Constrain the inbox to the space available below the compact header. */
+  .member-header .notification-list {
+    display: block;
+    min-height: 0;
+    padding: 3px 8px 8px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .member-header .notification-item {
+    grid-template-columns: 32px minmax(0, 1fr) 36px;
+    gap: 8px;
+    padding: 10px 2px 10px 9px;
+    margin-bottom: 7px;
+  }
+  .member-header .notification-item p { overflow-wrap: anywhere; }
+  .member-header .notification-delete { width: 36px; min-height: 36px; }
+  .member-header .notification-toggle { position: relative; }
+  /* In this layout, group account details, editable fields and profile actions in the same visual section. */
+  #view-profile { width: 100%; padding-block: 12px 20px; }
+  #view-profile.active { grid-template-columns: minmax(0, 1fr); }
+  .profile-sidebar { gap: 14px; padding: 12px; border-radius: 20px; }
+  .profile-menu-account {
+    gap: 11px;
+    padding: 20px 12px 16px;
+    border-bottom: 1px solid #e3ecf8;
+    border-radius: 13px 13px 0 0;
+    background: linear-gradient(180deg, #e5f0ff, #fff 92%);
+  }
+  .profile-menu-account .profile-initials { width: 72px; height: 72px; font-size: 24px; }
+  .profile-menu-identity strong { font-size: 18px; }
+  .profile-menu-identity small { margin-top: 4px; font-size: 12px; }
+  .profile-menu-trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 8px 14px;
+    border: 1px solid #d6e3f5;
+    border-radius: 12px;
+    background: #f4f8ff;
+    color: #27466e;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 750;
+  }
+  body[data-theme="dark"] .profile-menu-account { border-color: #344965; background: linear-gradient(180deg, #263d5e, #182331 92%); }
+  body[data-theme="dark"] .profile-menu-trigger { border-color: #5579a6; background: #203653; color: #d6e7ff; }
+  .profile-sidebar > .profile-sidebar-body { display: none; }
+  .profile-menu-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(306px, calc(100% - 48px));
+    max-width: none;
+    height: 100%;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: var(--phone-top) var(--phone-right) calc(16px + var(--phone-bottom)) 16px;
+    border: 0;
+    border-radius: 18px 0 0 18px;
+    background: #fff;
+    color: #1a2a41;
+    box-shadow: -12px 0 36px #15264030;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .profile-menu-drawer::backdrop { background: #14253d70; }
+  .profile-menu-drawer[open] { animation: profile-menu-slide-in 180ms ease-out; }
+  body:has(.profile-menu-drawer[open]) { overflow: hidden; }
+  .profile-menu-drawer-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    padding-block: 12px;
+    border-bottom: 1px solid #dce6f3;
+    background: inherit;
+  }
+  /* Keep the profile menu title beside its close action. */
+  .profile-menu-drawer-header h2 { margin: 0; font-size: 18px; line-height: 1.2; }
+  .profile-menu-drawer-header form { margin: 0; }
+  .profile-menu-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #dce6f3;
+    border-radius: 12px;
+    background: #f4f8ff;
+    color: #315689;
+  }
+  body[data-theme="dark"] .profile-menu-drawer { background: #182331; color: #edf4ff; }
+  body[data-theme="dark"] .profile-menu-drawer-header { border-color: #344965; }
+  body[data-theme="dark"] .profile-menu-close { border-color: #344965; background: #233854; color: #d6e7ff; }
+  @media (prefers-reduced-motion: reduce) { .profile-menu-drawer[open] { animation: none; } }
+  /* Define the animation stages for profile menu slide in. */
+  @keyframes profile-menu-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  .profile-page-card { border-radius: 19px; }
+  .profile-page-heading { padding-block: 18px 16px; }
+  .profile-form { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .profile-form-actions { padding-top: 13px; }
+  /* In this layout, separate feedback and confirmation controls from the content behind them. */
+  #member-toast {
+    top: calc(var(--phone-top) + 12px);
+    right: var(--phone-right);
+    bottom: auto;
+    left: var(--phone-left);
+    width: auto;
+    max-width: none;
+    transform: translateY(-14px);
+    transition: opacity .24s ease, transform .24s ease;
+  }
+  #member-toast.show { transform: translateY(0); }
+
+  .mobile-search-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding: 9px 12px;
+    gap: 8px;
+    border: 1px solid var(--phone-line);
+    border-radius: 13px;
+    color: var(--phone-accent);
+    background: var(--phone-surface);
+    font: 750 14px/1.25 system-ui, sans-serif;
+    text-align: start;
+    cursor: pointer;
+  }
+  .mobile-search-toggle { grid-column: 1 / -1; min-height: 44px; padding: 5px 6px; border: 0; }
+  .mobile-search-toggle svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .mobile-search-toggle small {
+    min-width: 0;
+    margin-inline-start: auto;
+    color: var(--phone-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    text-align: end;
+  }
+  .mobile-search-chevron, .mobile-filter-chevron {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-inline-start: auto;
+    margin-inline-end: 3px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    font-size: 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .mobile-search-toggle small:not([hidden]) + .mobile-search-chevron { margin-inline-start: 4px; }
+  .mobile-search-toggle[aria-expanded="true"] .mobile-search-chevron { transform: translateY(2px) rotate(225deg); }
+  .mobile-search-toggle small[hidden] { display: none; }
+  .mobile-search-toggle[aria-expanded="false"] + #vehicle-search-fields { display: none !important; }
+
+  #view-vehicles .browse-layout > #vehicle-filters,
+  #view-map #map-filter-slot > #vehicle-filters {
+    position: relative;
+    top: auto;
+    width: 100%;
+    min-width: 0;
+    max-height: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin: 0;
+    padding: 14px !important;
+    overflow: visible;
+    border: 1px solid #a7dfdb;
+    border-radius: 20px;
+    background: #e2f5f3;
+    box-shadow: none;
+  }
+  body[data-theme="dark"] #view-vehicles .browse-layout > #vehicle-filters,
+  body[data-theme="dark"] #view-map #map-filter-slot > #vehicle-filters {
+    border-color: #395b60;
+    background: #1b3338;
+  }
+  /* Separate collapsible filter headings from their controls. */
+  #vehicle-filters .filter-title {
+    display: block;
+    min-height: 0;
+    margin: 0;
+    padding: 0 !important;
+    border: 0;
+    background: transparent;
+  }
+  #vehicle-filters .filter-title b { display: none; }
+  #vehicle-filters .filter-title .mobile-filter-toggle {
+    position: relative;
+    display: grid;
+    width: 100%;
+    min-height: 50px;
+    place-items: center;
+    padding: 8px 34px;
+    border: 1px solid #b6ddda;
+    border-radius: 15px;
+    background: var(--phone-surface);
+    color: var(--phone-text);
+    font: 750 17px/1.25 system-ui, sans-serif;
+    text-align: center;
+    cursor: pointer;
+  }
+  body[data-theme="dark"] #vehicle-filters .mobile-filter-toggle { border-color: #486469; }
+  #vehicle-filters .mobile-filter-chevron { position: absolute; right: 15px; top: 50%; }
+  #vehicle-filters .mobile-filter-toggle[aria-expanded="true"] .mobile-filter-chevron { transform: translateY(0) rotate(225deg); }
+  #vehicle-filters:not(.mobile-filter-expanded) > #vehicle-filter-fields { display: none; }
+  #vehicle-filter-fields { display: grid; gap: 11px; min-width: 0; padding-top: 12px; }
+  #vehicle-filters .filter-group { min-width: 0; }
+  #vehicle-filters .filter-checks, #vehicle-filters .currency-checks, #vehicle-filters .price-inputs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    min-width: 0;
+  }
+  #vehicle-filters :is(.filter-check, .currency-check) { min-width: 0; min-height: 44px; white-space: normal; overflow-wrap: anywhere; }
+  #vehicle-filters :is(.price-inputs input, #brand-filter, #model-filter, .transmission-filter-trigger) {
+    width: 100%;
+    min-width: 0;
+    height: auto !important;
+    min-height: 46px;
+  }
+  #vehicle-filters .price-inputs input {
+    border: 1px solid var(--phone-line);
+    border-radius: 11px;
+    background: var(--phone-surface);
+    color: var(--phone-text);
+  }
+  #vehicle-filters .filter-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #vehicle-filters .filter-actions button { min-width: 0; min-height: 46px; white-space: normal; }
+  .mobile-filter-error { margin: 0; padding: 8px 10px; border-radius: 8px; color: #a12337; background: #fff2f4; font-size: 13px; }
+  body[data-theme="dark"] .mobile-filter-error { color: #ffc1ca; background: #442534; }
+  /* In this layout, arrange vehicle information so photo, price and actions can be compared across listings. */
+  #view-vehicles .browse-layout { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  #view-vehicles .availability-sort-row { flex-direction: column; align-items: stretch; gap: 8px; }
+  #view-favorites .favorites-controls-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  #view-favorites .favorites-controls-row .favorites-sort-control { grid-column: 1; justify-content: space-between; }
+  #view-favorites .favorites-controls-row .favorites-sort-dropdown { width: auto; flex: 1; min-width: 0; }
+  #view-vehicles .availability-sort-row .availability-filters,
+  #view-favorites .favorites-controls-row .favorites-availability {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-column: 1;
+    grid-row: auto;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+  #view-vehicles .availability-filters .availability-filter,
+  #view-favorites .favorites-availability .favorite-status-filter {
+    width: 100%;
+    min-height: 44px;
+    padding: 5px 8px;
+    white-space: normal;
+    text-align: center;
+  }
+  #view-vehicles .browse-results, #view-vehicles .browse-controls, .favorites-controls-row > * { min-width: 0; }
+  #view-vehicles .browse-controls .sort-dropdown { max-width: 100%; }
+  #view-vehicles .sort-trigger, #view-favorites .sort-trigger { min-height: 44px; height: auto; gap: 8px; white-space: normal; overflow-wrap: anywhere; }
+  #view-vehicles .browse-heading h1, #view-favorites .favorites-controls-row > h1 { color: var(--phone-text); letter-spacing: -.035em; }
+  #view-vehicles .browse-heading { margin-bottom: 10px; }
+  #view-vehicles .browse-heading p { margin-top: 4px; color: var(--phone-muted); }
+
+  #view-map .map-workspace { grid-template-columns: minmax(0, 1fr); grid-auto-rows: auto; gap: 10px; }
+  #view-map #map-filter-slot { grid-area: 1 / 1; min-width: 0; top: auto; }
+  #view-map .map-results-column { display: contents; }
+  #view-map .map-availability-filters { display: flex; grid-area: 2 / 1; min-width: 0; margin: 0; }
+  #view-map .map-canvas-column {
+    grid-area: 3 / 1;
+    min-width: 0;
+    border: 1px solid var(--phone-line);
+    border-radius: 17px;
+    background: var(--phone-surface);
+    overflow: hidden;
+  }
+  #view-map .map-car-list { grid-area: 4 / 1; min-width: 0; }
+  #view-map .map-canvas-column .vehicle-map {
+    width: 100%;
+    min-height: 280px;
+    height: clamp(285px, 53svh, 540px);
+    border: 0;
+    border-radius: 0;
+  }
+  #view-map .map-availability-filter, #view-vehicles .availability-filter, #view-favorites .favorite-status-filter {
+    min-height: 44px;
+    white-space: normal;
+    text-align: center;
+  }
+  html[lang="en"] #view-map .map-availability-filter[data-map-status="partial"] {
+    display: grid;
+    grid-template-columns: minmax(0, max-content);
+    justify-content: center;
+    padding-inline: 16px;
+  }
+  html[lang="en"] #view-map .map-availability-filter[data-map-status="partial"] > :is(.availability-dot, span) { grid-area: 1 / 1; }
+  html[lang="en"] #view-map .map-availability-filter[data-map-status="partial"] > .availability-dot {
+    justify-self: start;
+    transform: translateX(calc(-100% - 3px));
+  }
+  #view-map .map-canvas-column .map-locate-me {
+    top: 9px;
+    right: 9px;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  #view-map .map-canvas-column .leaflet-top.leaflet-left { top: 59px; right: 9px; }
+  #view-map .map-footer {
+    inset: auto 8px 8px;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: center;
+    gap: 6px;
+  }
+  #view-map .map-footer .map-status-legend {
+    display: flex;
+    flex-wrap: nowrap;
+    max-width: 100%;
+    gap: clamp(4px, 1.3vw, 9px);
+    margin: 0;
+    padding: 4px 6px;
+    border: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--phone-surface) 88%, transparent);
+    box-shadow: none;
+  }
+  #view-map .map-footer .map-status-legend > span { gap: 3px; color: var(--phone-text); font-size: clamp(11px, 3.2vw, 13px); }
+  html[lang="en"] #view-map .map-footer .map-status-legend > span:has(> .map-legend-full) { gap: 2px; }
+  #view-map .map-footer .map-status-legend i { width: 8px; height: 8px; }
+  #view-map .map-footer .map-attribution {
+    flex-wrap: wrap;
+    justify-self: end;
+    justify-content: flex-end;
+    min-width: 0;
+    gap: 0 4px;
+    margin: 0;
+    padding: 2px 4px;
+    color: var(--phone-muted);
+    background: color-mix(in srgb, var(--phone-surface) 88%, transparent);
+    font-size: clamp(8px, 2.35vw, 10px);
+    line-height: 1.3;
+  }
+  /* Fit the selected vehicle preview within the narrow map viewport. */
+  #view-map .vehicle-map-popup .map-vehicle-popup { width: min(190px, calc(100vw - 100px)); }
+  #view-map .vehicle-map-popup .map-vehicle-popup img {
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 190 / 118;
+    object-fit: cover !important;
+  }
+  #view-map .vehicle-map-popup .map-vehicle-popup a {
+    min-height: 40px;
+    padding: 5px 8px;
+    text-align: center;
+    line-height: 1.25;
+  }
+  #view-map .map-carousel-nav .map-carousel-arrow { min-width: 44px; min-height: 44px; }
+
+  #view-campaigns.active { display: flex; flex-direction: column; gap: 15px; }
+  #view-campaigns #campaign-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: min(100%, 620px);
+    margin: 0 auto;
+  }
+  #view-campaigns .campaign-howto {
+    width: min(100%, 620px);
+    margin: 0 auto;
+    padding: 15px;
+    border: 1px solid var(--phone-line);
+    border-radius: 16px;
+  }
+  #view-campaigns .campaign-howto h2 { margin-bottom: 6px; line-height: 1.25; }
+  #view-campaigns .campaign-howto :is(p, li) { font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+  #view-campaigns .campaign-promo-card {
+    min-width: 0;
+    margin: 0;
+    border-color: var(--phone-line);
+    border-radius: 17px;
+    background: var(--phone-surface);
+  }
+  #view-campaigns .campaign-promo-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 13px; }
+  #view-campaigns .campaign-promo-copy { min-width: 0; overflow-wrap: anywhere; }
+  #view-campaigns .campaign-promo-copy h3 { margin-bottom: 5px; color: var(--phone-text); font-size: 17px; line-height: 1.25; }
+  #view-campaigns .campaign-promo-copy :is(p, small) { color: var(--phone-muted); line-height: 1.45; }
+  #view-campaigns .campaign-promo-code {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    min-width: 0;
+    padding: 10px;
+    border-color: var(--phone-line);
+    background: var(--phone-surface-soft);
+  }
+  #view-campaigns .campaign-promo-code span { color: var(--phone-muted); }
+  #view-campaigns .campaign-promo-code b { color: var(--phone-accent); font-size: 16px; overflow-wrap: anywhere; }
+  #view-campaigns .campaign-promo-code button { width: 100%; min-height: 44px; margin-top: 3px; }
+
+  /* In this layout, group booking details with their status and the actions available at this stage. */
+  #view-rentals > .view-heading, #view-rentals #rental-list { width: min(100%, 620px); margin-inline: auto; }
+  #view-rentals .rental-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-radius: 17px;
+    border-color: var(--phone-line);
+    background: var(--phone-surface);
+  }
+  #view-rentals .rental-photo-gallery {
+    width: calc(100% - 12px);
+    height: clamp(145px, 52vw, 235px);
+    min-height: 0;
+    margin: 6px 6px 0;
+  }
+  #view-rentals .rental-image { object-fit: cover; }
+  #view-rentals .rental-photo-arrow { width: 44px; height: 44px; }
+  #view-rentals .member-rental-info { min-width: 0; align-self: stretch; padding: 13px; }
+  #view-rentals .rental-heading { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  #view-rentals .rental-heading b { color: var(--phone-text); font-size: 17px; line-height: 1.28; overflow-wrap: anywhere; }
+  #view-rentals .rental-status { max-width: 51%; padding: 5px 9px; white-space: normal; line-height: 1.2; overflow-wrap: anywhere; }
+  #view-rentals .rental-location { margin-top: 6px; color: var(--phone-accent); overflow-wrap: anywhere; }
+  #view-rentals .rental-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 11px 0 0;
+    font-size: 12px;
+  }
+  #view-rentals .rental-details > div { min-width: 0; padding: 8px; border-radius: 9px; background: var(--phone-surface-soft); }
+  #view-rentals .rental-details :is(dt, dd) { display: block; line-height: 1.3; overflow-wrap: anywhere; }
+  /* Keep each rental field label next to its value on small screens. */
+  #view-rentals .rental-details dt { color: var(--phone-muted); font-size: 11px; }
+  #view-rentals .rental-details dd { margin-top: 2px; color: var(--phone-text); font-weight: 650; }
+  #view-rentals .rental-footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-content: stretch;
+    align-items: stretch;
+    gap: 9px;
+  }
+  #view-rentals .rental-price {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+    flex-wrap: wrap;
+    padding: 2px 0;
+    border: 0;
+    background: transparent;
+  }
+  #view-rentals .rental-price > span { font-size: 14px; color: var(--phone-muted); }
+  #view-rentals .rental-price > strong { margin-left: auto; text-align: right; font-size: 19px; }
+  #view-rentals .rental-note {
+    margin-top: 9px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--phone-surface-soft);
+    color: var(--phone-muted);
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  #view-rentals .rental-note.is-warning { color: #a22636; }
+  body[data-theme="dark"] #view-rentals .rental-note.is-warning { color: #ffb5c0; }
+  #view-rentals .rental-actions { gap: 6px; margin-left: 0; }
+  #view-rentals .rental-action { flex: 1 1 155px; min-width: 0; min-height: 44px; font-size: 12px; white-space: normal; }
+  #view-rentals .rental-action.is-primary { flex-basis: 100%; }
+  #view-rentals .rental-delete { min-width: 44px; min-height: 44px; }
+
+  #view-vehicles #vehicle-grid .car-info,
+  #view-favorites #favorite-grid .car-info,
+  #view-map .map-carousel-card .car-info { padding: 12px; }
+  #view-vehicles #vehicle-grid .car-title,
+  #view-favorites #favorite-grid .car-title,
+  #view-map .map-carousel-card .car-title,
+  main#top .fleet-section .car-title {
+    min-width: 0;
+    font-size: 17px;
+    line-height: 1.28;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-card-heading {
+    align-items: start;
+    gap: 8px;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-heading-side {
+    min-width: 0;
+    max-width: 118px;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-availability {
+    max-width: 118px;
+    padding: 5px 8px;
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-location-line {
+    min-width: 0;
+    align-items: start;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-location-line b {
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid) .car-price-plate-row,
+  #view-map .map-carousel-card .car-map-location-price-row { flex-wrap: wrap; align-items: baseline; gap: 7px 12px; }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid) .car-price-plate-row .car-price-line,
+  #view-map .map-carousel-card .car-map-location-price-row .car-price-line {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    max-width: 100%;
+    transform: none;
+    overflow-wrap: anywhere;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-facts { gap: 5px; }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-facts .car-fact {
+    min-width: 0;
+    min-height: 54px;
+    padding: 5px;
+    text-align: center;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-facts :is(b, small) {
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.24;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :is(#view-vehicles #vehicle-grid, #view-favorites #favorite-grid, #view-map .map-carousel-card) .car-rent-button { min-height: 44px; }
+
+  /* Reflow vehicle information and booking controls for the smaller viewport. */
+  .vehicle-detail-page {
+    --detail-toolbar-height: calc(64px + var(--phone-top));
+    overscroll-behavior: contain;
+    padding-bottom: var(--phone-bottom);
+  }
+  #vehicle-detail-page .vehicle-detail-title-stats .vehicle-detail-status {
+    padding: 6px 12px !important;
+    font-size: 15px !important;
+  }
+  #vehicle-detail-page .vehicle-detail-title-stats .vehicle-detail-rental-stat {
+    margin-top: 4px;
+    font-size: 14px !important;
+  }
+  .vehicle-detail-booking-toggle {
+      display: inline-flex;
+      grid-column: 2;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 132px;
+      min-height: 44px;
+      padding: 6px 13px;
+      border: 1px solid #d6e4fb;
+      border-radius: 12px;
+      background: #eef5ff;
+      color: #1c5baa;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 750;
+  }
+  /* In this layout, separate vehicle specifications from the controls used to plan a rental. */
+  .vehicle-detail-booking-toggle svg {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+  }
+  .vehicle-detail-booking-toggle[aria-expanded="true"] .vehicle-detail-booking-chevron { transform: rotate(180deg); }
+  body[data-theme="dark"] .vehicle-detail-booking-toggle { border-color: #344b6c; background: #1c2d47; color: #b4d3ff; }
+  .vehicle-detail-booking-wrap[hidden] { display: none; }
+  .vehicle-detail-page .vehicle-detail-topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    height: auto;
+    min-height: var(--detail-toolbar-height);
+    padding: var(--phone-top) var(--phone-right) 0 var(--phone-left);
+    background: var(--phone-surface);
+    border-bottom: 1px solid var(--phone-line);
+  }
+  .vehicle-detail-topbar button { min-height: 44px; }
+  #vehicle-detail-page .vehicle-detail-back {
+    display: grid;
+    justify-self: start;
+    width: 44px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid var(--phone-line);
+    border-radius: 12px;
+    color: var(--phone-accent);
+    background: var(--phone-surface-soft);
+    box-shadow: none;
+  }
+  #vehicle-detail-page .vehicle-detail-booking-wrap {
+    position: fixed;
+    inset: var(--detail-toolbar-height) var(--phone-right) auto var(--phone-left);
+    z-index: 19;
+    width: auto;
+    max-width: 720px;
+    max-height: calc(100vh - var(--detail-toolbar-height) - var(--phone-bottom) - 10px);
+    max-height: calc(100dvh - var(--detail-toolbar-height) - var(--phone-bottom) - 10px);
+    margin: 0 auto;
+    padding: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--phone-line);
+    border-radius: 16px;
+    background: var(--phone-surface);
+    box-shadow: 0 12px 28px #20395533;
+  }
+  #vehicle-detail-page .vehicle-detail-booking-capsule {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 0;
+    gap: 9px;
+    padding: 11px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  #vehicle-detail-page .vehicle-detail-date-capsule {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  #vehicle-detail-page .vehicle-detail-date-capsule > i { display: none; }
+  #vehicle-detail-page .vehicle-detail-date-capsule .date-trigger {
+    display: grid;
+    grid-template-columns: 38px minmax(0, 1fr);
+    align-content: center;
+    align-items: center;
+    min-width: 0;
+    min-height: 62px;
+    gap: 10px;
+    padding: 8px 4px;
+    border: 0 !important;
+    border-bottom: 1px solid var(--phone-line) !important;
+    border-radius: 0;
+    background: transparent;
+    text-align: start;
+  }
+  #vehicle-detail-page .vehicle-detail-date-capsule .date-trigger:is(:hover, :focus-visible) { background: var(--phone-surface-soft); }
+  .vehicle-detail-booking-capsule > .vehicle-detail-date-capsule .date-trigger > span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-overflow: clip;
+    line-height: 1.25;
+  }
+  #vehicle-detail-page .vehicle-detail-date-capsule .date-trigger svg {
+    box-sizing: border-box;
+    width: 38px;
+    height: 38px;
+    padding: 9px;
+    border-radius: 10px;
+    background: var(--phone-surface-soft);
+  }
+  #vehicle-detail-page .vehicle-detail-date-capsule [data-detail-date-label] {
+    font-size: 15px;
+  }
+  #vehicle-detail-page .vehicle-detail-booking-capsule > .vehicle-detail-pay-button {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    min-height: 45px;
+    max-width: none;
+    margin: 0;
+    padding: 7px;
+    border-radius: 10px;
+    white-space: normal;
+  }
+  #vehicle-detail-page .vehicle-detail-booking-wrap:not(.booking-ready) :is(.vehicle-detail-top-duration, .vehicle-detail-top-mileage, .vehicle-detail-top-total, .vehicle-detail-summary-toggle-row) {
+    display: none !important;
+  }
+  #vehicle-detail-page .booking-ready :is(.vehicle-detail-top-duration, .vehicle-detail-top-mileage) {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-height: 0;
+    padding: 3px 2px;
+    border: 0;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-top-duration { grid-row: 2; }
+  #vehicle-detail-page .booking-ready .vehicle-detail-top-mileage { grid-row: 3; }
+  #vehicle-detail-page .booking-ready .vehicle-detail-top-copy {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 7px;
+    justify-content: flex-start;
+    text-align: start;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-top-copy > :is([data-summary-duration], [data-summary-mileage]) { font-size: 13px; line-height: 1.25; }
+  #vehicle-detail-page .booking-ready :is([data-duration-title], .vehicle-detail-top-mileage small, [data-summary-total-label]) {
+    display: block !important;
+    color: var(--phone-muted) !important;
+    font-size: 11px;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-top-total {
+    display: flex;
+    grid-column: 1;
+    grid-row: 4;
+    min-height: 45px;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 3px;
+    padding: 2px 0;
+    border: 0;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-top-total > [data-summary-total-top]:not(.is-placeholder) {
+    font-size: clamp(15px, 4.7vw, 21px);
+    line-height: 1.15;
+    white-space: normal;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-booking-capsule > .vehicle-detail-pay-button { grid-area: 4 / 2; }
+  #vehicle-detail-page .booking-ready .vehicle-detail-summary-toggle-row {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 11px 9px !important;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-summary-popover { display: block; width: 100%; }
+  #vehicle-detail-page .booking-ready .vehicle-detail-summary-toggle {
+    min-height: 44px;
+    padding: 6px 3px !important;
+    border: 0;
+    border-top: 1px solid var(--phone-line);
+    border-radius: 0;
+    background: transparent;
+    color: var(--phone-accent);
+    font-size: 13px !important;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-payment-details {
+    position: relative !important;
+    inset: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    max-width: none;
+    margin-top: 5px !important;
+    border-color: var(--phone-line);
+    border-radius: 11px;
+    box-shadow: none;
+  }
+  #vehicle-detail-page .booking-ready .vehicle-detail-summary-line b { flex-shrink: 0; }
+  #vehicle-detail-page .booking-ready .vehicle-detail-summary-line.total b { font-size: 15px !important; }
+  #vehicle-detail-page .booking-ready .vehicle-detail-summary-line :is(span, b) { font-size: 13px !important; }
+  .vehicle-detail-top-copy, .vehicle-detail-top-total { overflow-wrap: anywhere; }
+  .vehicle-detail-rate, .vehicle-detail-specs > *, .vehicle-detail-summary-line > * { min-width: 0; overflow-wrap: anywhere; }
+  #vehicle-detail-page :is(.vehicle-detail-rates-heading, .vehicle-detail-rate) {
+    grid-template-columns: minmax(0, 1fr) 28%;
+    column-gap: 5px;
+  }
+  #vehicle-detail-page .vehicle-detail-rates-heading {
+    display: grid;
+    margin-inline: 12px;
+  }
+  .vehicle-detail-km-heading { justify-content: center; text-align: center; white-space: normal; }
+  #vehicle-detail-page .vehicle-detail-rate > * { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+  #vehicle-detail-page .vehicle-detail-rate > span { display: none; }
+  #vehicle-detail-page .vehicle-detail-rate > b { text-align: start; }
+  #vehicle-detail-page .vehicle-detail-rate > em { padding-inline: 4px; text-align: center; }
+
+  body.auth-page-body { min-width: 0; }
+  body.auth-page-body[data-theme] .auth-page-shell {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+    height: auto;
+    min-height: 100svh;
+    overflow: visible;
+    grid-template: auto / minmax(0, 1fr);
+    padding: calc(12px + var(--phone-top)) var(--phone-right) calc(12px + var(--phone-bottom)) var(--phone-left);
+    background: #eef4f9;
+  }
+  body.auth-page-body[data-theme="dark"] .auth-page-shell { background: #0b1422; }
+  body.auth-page-body[data-theme] .auth-page-art { display: none; }
+  body.auth-page-body[data-theme] .auth-page-content {
+    position: static;
+    display: grid;
+    grid-template: "card" auto / minmax(0, 1fr);
+    width: min(100%, 560px);
+    min-width: 0;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+  }
+  body.auth-page-body[data-theme] .auth-page-content > .auth-page-back {
+    grid-area: card;
+    position: relative;
+    inset: auto;
+    z-index: 3;
+    display: grid;
+    align-self: start;
+    justify-self: start;
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    margin: 7px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    color: var(--phone-accent);
+    background: transparent;
+    box-shadow: none;
+  }
+  body.auth-page-body[data-theme] .auth-page-card {
+    grid-area: card;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    min-height: min(650px, calc(100svh - 24px - var(--phone-top) - var(--phone-bottom)));
+    padding: 54px clamp(15px, 6vw, 36px) 34px;
+    overflow: visible;
+    transform: none;
+    border-radius: 24px;
+  }
+  body.auth-page-body[data-theme][data-auth-mode="signup"] .auth-page-card { transform: none; }
+  /* Scale the sign-in artwork to leave room for the form. */
+  .auth-page-card .auth-page-car-icon {
+    display: grid;
+    width: 50px;
+    height: 50px;
+    margin: 0 auto 10px;
+    transform: none;
+  }
+  .auth-page-card .auth-page-brand-name { margin-bottom: 16px; font-size: 24px; }
+  .auth-page-card .auth-page-form-wrap { width: 100%; min-width: 0; }
+  .auth-page-card .auth-page-form-wrap h2 {
+    margin: 0 0 15px;
+    color: var(--phone-text);
+    font-size: clamp(20px, 6vw, 25px);
+    line-height: 1.2;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  body.auth-page-body[data-theme] .auth-page-tabs {
+    gap: 0;
+    padding: 0;
+    margin: 0 0 16px;
+    border: 0;
+    border-bottom: 1px solid #b4d8de;
+    border-radius: 0;
+    background: transparent;
+  }
+  body.auth-page-body[data-theme] .auth-page-tabs button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 5px 4px;
+    border-radius: 0;
+    color: var(--phone-muted);
+    font-size: 13px;
+    line-height: 1.2;
+    white-space: normal;
+  }
+  body.auth-page-body[data-theme] .auth-page-tabs button[aria-selected="true"] { color: var(--phone-accent); }
+  .auth-page-tabs button[aria-selected="true"]::after { background: var(--phone-accent); }
+  .auth-page-card .auth-form, .auth-page-card #auth-page-login, .auth-page-card #auth-page-signup { gap: 12px; }
+  .auth-page-card .auth-form .name-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  body.auth-page-body[data-theme] .auth-page-card .auth-form label {
+    min-width: 0;
+    gap: 6px;
+    color: var(--phone-text);
+    font-size: 13px;
+  }
+  body.auth-page-body[data-theme] .auth-page-card .auth-form input {
+    min-width: 0;
+    width: 100%;
+    min-height: 48px;
+    padding: 7px 11px;
+    border: 1px solid var(--phone-line);
+    border-radius: 10px;
+    background: var(--phone-surface);
+    color: var(--phone-text);
+    font-size: 16px;
+  }
+  body.auth-page-body[data-theme] .auth-page-card .auth-form input:focus {
+    border-color: var(--phone-accent);
+    outline: 1px solid var(--phone-accent);
+  }
+  body.auth-page-body[data-theme] .auth-page-card .auth-wide {
+    min-height: 49px;
+    height: auto;
+    margin: 0;
+    padding: 8px 10px;
+    border-radius: 11px;
+    background: #356ad8;
+    color: #fff;
+    font-size: 14px;
+    white-space: normal;
+  }
+  body.auth-page-body[data-theme] .auth-page-card .auth-switch {
+    margin: 8px 0 0;
+    color: var(--phone-muted);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  body.auth-page-body[data-theme] .auth-page-card :is(.auth-switch button, .auth-page-resend) { min-height: 44px; color: var(--phone-accent); }
+  body.auth-page-body[data-theme] .auth-page-card .auth-page-destination { color: var(--phone-muted); font-size: 13px; overflow-wrap: anywhere; }
+  .auth-page-card .auth-form input[name="kod"] { text-align: center; letter-spacing: .3em; font-variant-numeric: tabular-nums; }
+  body.auth-page-body[data-theme] .auth-page-card .auth-message {
+    min-height: 0;
+    margin: 9px 0 0;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #fcebeb;
+    color: #a4303c;
+    font-size: 13px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  body.auth-page-body[data-theme] .auth-page-card .auth-message.success { background: #e7f5ed; color: #16643d; }
+  body.auth-page-body[data-theme="dark"] .auth-page-card .auth-message { background: #442834; color: #ffc0cb; }
+  body.auth-page-body[data-theme="dark"] .auth-page-card .auth-message.success { background: #193d32; color: #a1e6bf; }
+  /* Avoid reserving unnecessary space when the sign-in message is empty. */
+  .auth-page-card .auth-message:empty { display: none; }
+  .auth-page-form-wrap .auth-form input, #search-panel #city-search,
+  .filter-sidebar input:not([type="checkbox"]), .profile-form input, #checkout-form input { font-size: 16px; }
+  .auth-page-form-wrap .auth-wide, .auth-page-form-wrap .auth-form input { min-height: 44px; }
+  .checkout-main { padding-bottom: var(--phone-bottom); }
+  .checkout-form-panel, .checkout-summary { min-width: 0; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 520px) {
+  #view-vehicles #vehicle-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  #view-vehicles .browse-controls .view-mode { display: none; }
+  #view-vehicles #vehicle-grid.list-layout .car-card { grid-template-columns: minmax(0, 1fr); }
+  #view-vehicles #vehicle-grid.list-layout .car-photo { min-height: 0 !important; height: auto !important; aspect-ratio: 1.65 !important; }
+  #view-vehicles .availability-sort-row .availability-filters,
+  #view-favorites .favorites-controls-row .favorites-availability {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+  #view-map .map-availability-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  #view-map .map-availability-filters .map-availability-filter {
+    padding: 4px;
+    gap: 3px;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+  #view-map .map-availability-filters .availability-dot { width: 8px; height: 8px; }
+  html[lang="en"] #view-map .map-availability-filter[data-map-status="partial"] { padding-inline: 12px; }
+  #view-vehicles .availability-filter, #view-map .map-availability-filter { justify-content: center; width: 100%; }
+  /* In this layout, keep image navigation and the photo counter accessible around the selected image. */
+  #vehicle-detail-page .vehicle-detail-gallery,
+  #vehicle-detail-page .vehicle-detail-info { display: contents !important; }
+  #vehicle-detail-page .vehicle-detail-top { grid-template-columns: minmax(0, 1fr); }
+  .vehicle-detail-top .vehicle-detail-title-row { order: -4; }
+  .vehicle-detail-top .vehicle-detail-hero { order: -3; }
+  .vehicle-detail-top .vehicle-detail-thumbnails { order: -2; }
+  #vehicle-detail-page .vehicle-detail-thumbnails { gap: clamp(3px, 1vw, 7px); margin-block: 2px 8px; padding: 0; }
+  #vehicle-detail-page .vehicle-detail-thumbnails:not(:has(button)) { display: none; }
+  #vehicle-detail-page .vehicle-detail-thumbnails button { height: clamp(40px, 11vw, 64px); }
+  .vehicle-detail-top .vehicle-detail-specs { order: -1; }
+  #vehicle-detail-page .vehicle-detail-specs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #vehicle-detail-page .vehicle-detail-specs > :is(div, a) { padding: 8px 5px; }
+  #vehicle-detail-page .vehicle-detail-specs b { font-size: 12px; white-space: normal; }
+  .vehicle-detail-booking-wrap .vehicle-detail-booking-capsule {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vehicle-detail-booking-capsule > .vehicle-detail-pay-button { grid-column: 1 / -1; min-height: 44px; }
+  .checkout-coupon { grid-template-columns: minmax(0, 1fr); }
+  .checkout-coupon > button { width: 100%; }
+}
+
+@media (341px <= width < 460px) {
+  html[lang="en"] #view-map .map-availability-filter[data-map-status="partial"] {
+    grid-template-columns: minmax(0, min-content);
+  }
+  html[lang="en"] #view-map .map-availability-filter[data-map-status="partial"] > span { overflow-wrap: normal; }
+}
+
+@media (max-width: 400px) {
+  html[lang="en"] #view-map .map-status-legend .map-legend-full { display: none; }
+  html[lang="en"] #view-map .map-status-legend .map-legend-short { display: inline; }
+}
+
+/* Define the animation stages for mobile nav enter. */
+@keyframes mobile-nav-enter {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #mobile-nav[open] { animation: none; }
+}
+
+@media (max-width: 340px) {
+  .topbar, .member-header { --phone-left: max(8px, env(safe-area-inset-left)); --phone-right: max(8px, env(safe-area-inset-right)); }
+  .topbar > .brand .brand-mark.brand-car, .member-header .member-mark {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+  }
+  .topbar .language-switch { min-width: 46px; padding-inline: 4px; }
+  .topbar .language-switch .current-language { font-size: 10px; }
+  .topbar #theme-toggle,
+  .member-header #notification-toggle {
+    width: 36px;
+    min-width: 36px;
+    flex-basis: 36px;
+  }
+  #view-map .map-availability-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #view-map .map-footer { inset-inline: 5px; gap: 4px; }
+  #view-map .map-footer .map-status-legend { gap: 3px; }
+  #view-map .map-footer .map-status-legend > span { gap: 2px; }
+  #view-map .map-footer .map-status-legend i { width: 7px; height: 7px; }
+  #vehicle-detail-page .vehicle-detail-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #vehicle-detail-page .vehicle-detail-location-spec { grid-column: 1 / -1; }
+}

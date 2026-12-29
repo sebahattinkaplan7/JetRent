@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <script>document.documentElement.dataset.theme = localStorage.getItem('jetrent_theme') === 'dark' ? 'dark' : 'light';</script>
+  <title data-en="JetRent | How to Rent a Car">JetRent | Araç Nasıl Kiralanır?</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/header-car-monogram.svg?v=4">
+  <link rel="stylesheet" href="./css/kiralama-rehberi.css?v=2">
+  <script defer src="./js/common/theme.js?v=1"></script>
+  <script defer src="./locales/language.js?v=1"></script>
+  <script defer src="./js/rentals/kiralama-rehberi.js?v=20261213-19"></script>
+</head>
+<body class="guide-page">
+  <main class="guide">
+    <!-- Switch guide steps with the tabs while keeping the page heading visible. -->
+    <header class="guide-header">
+      <h1 data-en="How to Rent a Car">Araç Nasıl Kiralanır?</h1>
+      <a class="guide-back" href="./member.html?view=profile" aria-label="Profil sayfasına dön" data-en-label="Back to profile">
+        <span aria-hidden="true">‹</span><span data-en="Profile">Profil</span>
+      </a>
+    </header>
+
+    <div class="guide-content">
+      <div class="guide-tabs" role="tablist" aria-label="Kiralama adımları" data-en-label="Rental steps" hidden>
+        <button id="tab-vehicle" type="button" role="tab" aria-controls="step-vehicle" aria-selected="true"><span aria-hidden="true">1</span> <span data-en="Choose a car">Araç seç</span></button>
+        <button id="tab-payment" type="button" role="tab" aria-controls="step-payment" aria-selected="false" tabindex="-1"><span aria-hidden="true">2</span> <span data-en="Payment">Ödeme</span></button>
+        <button id="tab-return" type="button" role="tab" aria-controls="step-return" aria-selected="false" tabindex="-1"><span aria-hidden="true">3</span> <span data-en="Pick up &amp; return">Alış ve iade</span></button>
+      </div>
+
+      <!-- Explain how to choose a vehicle and check its rental dates. -->
+      <section class="guide-step" id="step-vehicle" aria-labelledby="vehicle-title">
+        <img class="guide-photo" src="./assets/rental-guide-vehicle.jpg" alt="">
+        <div class="guide-copy">
+          <h2 id="vehicle-title" data-en="Choose a car and your times">Aracını ve saatlerini seç</h2>
+          <ul class="guide-items">
+            <li><h3 data-en="Find a car">Aracı bul</h3><p data-en="Choose a suitable car under Vehicles or on the Map.">Araçlar veya Harita sekmesinden sana uygun bir araç seç.</p></li>
+            <li><h3 data-en="Open the calendar">Takvimi aç</h3><p data-en="Click Choose dates and set your pick-up and return dates and times.">Araç detayında Tarih seç’e tıkla, alış ve teslim günlerini saatleriyle birlikte belirle.</p></li>
+            <li><h3 data-en="Check availability">Müsaitliği kontrol et</h3><p data-en="If the car is available for your chosen period, click Rent.">Araç seçtiğin aralıkta uygunsa Kirala’ya tıkla.</p></li>
+          </ul>
+          <button class="guide-action" type="button" data-next="tab-payment" hidden><span data-en="Next step">Sonraki adım</span><span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <!-- Explain the payment summary and checkout steps. -->
+      <section class="guide-step" id="step-payment" aria-labelledby="payment-title">
+        <img class="guide-photo" src="./assets/rental-guide-payment.jpg" alt="" loading="lazy">
+        <div class="guide-copy">
+          <h2 id="payment-title" data-en="Review the payment summary">Ödeme özetini kontrol et</h2>
+          <ul class="guide-items">
+            <li><h3 data-en="Check the charges">Tutarları incele</h3><p data-en="The rental charge, service fee and security deposit appear separately in the payment summary.">Kiralama ücreti, hizmet bedeli ve provizyon ödeme özetinde ayrı ayrı görünür.</p></li>
+            <li><h3 data-en="Complete payment">Ödemeyi tamamla</h3><p data-en="Once you have checked the amounts, complete payment on the checkout page.">Tutarları kontrol ettikten sonra ödeme sayfasındaki işlemi tamamla.</p></li>
+            <li><h3 data-en="Campaigns">Kampanya</h3><p data-en="Check the available offers. If you meet the conditions, you can rent a vehicle at a lower price.">Kampanyaları kontrol ederek istenilen koşulları sağlayarak daha uygun fiyata araçları kiralayabilirsiniz.</p></li>
+          </ul>
+          <div class="guide-note"><h3 data-en="When is the deposit refunded?">Provizyon ne zaman iade edilir?</h3><p data-en="If there is no late return, penalty or damage, the deposit is refunded within one week. If it has not arrived, use Support &amp; contact on the profile page.">Geç teslim, ceza veya hasar yoksa provizyon bir hafta içinde iade edilir. Bu süreyi aşarsa profil sayfasındaki Destek ve İletişim bölümünden bize ulaş.</p></div>
+          <button class="guide-action" type="button" data-next="tab-return" hidden><span data-en="Next step">Sonraki adım</span><span aria-hidden="true">→</span></button>
+        </div>
+      </section>
+
+      <!-- Describe the return process and the final handover. -->
+      <section class="guide-step" id="step-return" aria-labelledby="return-title">
+        <img class="guide-photo" src="./assets/rental-guide-return.jpg" alt="" loading="lazy">
+        <div class="guide-copy">
+          <h2 id="return-title" data-en="Pick-up, cancellation and return">Alış, iptal ve iade</h2>
+          <ul class="guide-items">
+            <li><h3 data-en="Check pick-up status">Alış durumunu kontrol et</h3><p data-en="Rentals shows the pick-up time and approval separately. The rental clock can start while pick-up is still awaiting approval.">Kiralamalar’da alış saatini ve onay durumunu ayrı ayrı görebilirsin. Sürenin başlaması, yöneticinin alış talebini onayladığı anlamına gelmez.</p></li>
+            <li><h3 data-en="Track a cancellation">İptal talebini takip et</h3><p data-en="Your reservation remains valid while cancellation is pending. The status changes to “Cancelled” after approval.">“İptal onayı bekleniyor” yazarken rezervasyonun geçerlidir. Yönetici onayladığında “İptal edildi” yazar.</p></li>
+            <li><h3 data-en="Check return approval">Teslim onayını kontrol et</h3><p data-en="“Report return” tells the administrator you have returned the car. The status changes from “Return approval pending” to “Completed” after approval.">“İadeyi bildir” işlemi, aracın iade edildiğini yöneticiye iletir. “Teslim onayı bekleniyor” yazarken işlem sürer. Yönetici onayladığında “Tamamlandı” yazar.</p></li>
+          </ul>
+          <div class="guide-note"><h3 data-en="Check your return time">Teslim saatine dikkat et</h3><p data-en="Returning late may incur an extra charge.">Geç teslim ek ücrete neden olabilir.</p></div>
+          <a class="guide-action" href="./member.html"><span data-en="Browse vehicles">Araçlara göz at</span><span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

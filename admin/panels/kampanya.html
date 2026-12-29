@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JetRent | Kampanya Yönetimi</title>
+<style>
+/* Define shared colors and measurements so related controls use the same values. */
+:root{font-family:"Segoe UI",Arial,sans-serif;color:#20324a;background:#f2f5fb}*{box-sizing:border-box}body{margin:0;padding:24px}.page{max-width:1180px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:22px}.top h1{margin:0;font-size:30px}.top a{color:#315da9;text-decoration:none;font-weight:700}.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(320px,.95fr);gap:20px;align-items:start}.panel{background:#fff;border:1px solid #e0e7f1;border-radius:18px;padding:22px;box-shadow:0 12px 32px rgba(37,57,90,.07)}.panel h2{margin:0 0 16px;font-size:21px}.fields{display:grid;gap:11px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duration-input{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.duration-input label{display:grid;gap:6px;font-size:14px;font-weight:600}
+.duration-input input{font-weight:500;font-size:16px}
+:is(#discountValue,#minimumDays,#minimumHours){-moz-appearance:textfield;appearance:textfield}
+:is(#discountValue,#minimumDays,#minimumHours)::-webkit-inner-spin-button,
+:is(#discountValue,#minimumDays,#minimumHours)::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.duration-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.duration-heading b{font-weight:700}
+#minimumTotal{font-size:13px;font-weight:700;background:#e9f2ff;color:#1959ae;padding:5px 10px;border-radius:14px}
+[data-mode=dark] #minimumTotal{background:#213e63;color:#c4deff}
+input,select,textarea{width:100%;min-width:0;height:48px;padding:10px 12px;border:1px solid #d8e0eb;border-radius:10px;background:#fff;color:#20324a;font:inherit}textarea{height:74px;resize:vertical}.help{margin:-3px 0 0;color:#6b7b91;font-size:12px;line-height:1.45}.check{display:flex;align-items:center;gap:9px;color:#334963;font-size:14px}.check input{width:17px;height:17px}.primary,.delete{height:48px;border:0;border-radius:10px;color:#fff;font:inherit;font-weight:800;cursor:pointer}.primary{background:#24a148}.delete{height:40px;padding:0 14px;background:#dc3545}.status{min-height:20px;margin-top:10px;color:#176f59;font-size:14px}.list{display:grid;gap:12px}.campaign{display:grid;gap:10px;padding:15px;border:1px solid #e2e8f0;border-radius:13px;background:#fff}.campaign-head{display:flex;justify-content:space-between;gap:12px;align-items:start}.campaign-title{font-size:16px;font-weight:800}.campaign-sub{margin-top:4px;color:#667991;font-size:13px}.badge{display:inline-flex;padding:5px 8px;border-radius:999px;background:#e8f2ff;color:#315da9;font-size:12px;font-weight:800}.empty{padding:18px;border:1px dashed #cbd5e1;border-radius:12px;color:#68788d;text-align:center}.info{margin:0 0 16px;color:#61738b;line-height:1.5}@media(max-width:820px){body{padding:14px}.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}@media(max-width:460px){.panel{padding:16px}.row{grid-template-columns:1fr}}
+.campaign-promo-banner {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(115deg,#142d66 0%,#1c63bd 53%,#22b9b4 100%);
+  color: white;
+}
+/* Distinguish the offer details and coupon action from normal vehicle pricing. */
+.campaign-promo-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: radial-gradient(circle at 80% 50%, #ffffff26 0 23%, #ffffff12 23.2% 32%, transparent 32.2%);
+}
+.campaign-promo-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 6% 5% 6% 49%;
+  background: url("./assets/campaign-ticket.svg") center / contain no-repeat;
+  filter: drop-shadow(0 9px 6px #09265e55);
+}
+.campaign-offer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: clamp(4px,1cqw,9px);
+  min-height: clamp(134px,39cqw,266px);
+  width: 45%;
+  padding: 18px 0 18px 5%;
+  overflow-wrap: anywhere;
+}
+.jr-wordmark { display:inline-block; color:#000; font:900 1em/1.1 'Segoe UI',Arial,sans-serif; letter-spacing:-.045em; white-space:nowrap; text-transform:none }
+.jr-wordmark > span { color:#007aff }
+.offer-brand { display:flex; align-items:center; flex-wrap:wrap; gap:5px 9px; color:#def7ff; font-size:clamp(9px,2cqw,14px); font-weight:800; letter-spacing:.04em }
+.offer-brand .jr-wordmark { font-size:clamp(14px,3.5cqw,24px); padding:3px 8px 4px; background:#fff; border-radius:7px }
+.campaign-offer strong { color: white; font-size: clamp(36px,12cqw,94px); line-height: 1.04; letter-spacing: -.04em; font-weight: 900; }
+.campaign-offer strong.wide { font-size: clamp(20px,6.4cqw,55px); }
+.campaign-offer em { font-size: clamp(17px,5cqw,36px); line-height: 1.1; font-weight: 800; font-style: normal; letter-spacing: .06em; }
+.preview { margin-bottom:20px; overflow:hidden; border:1px solid #dce6f2; border-radius:18px; }
+.preview-body { display:flex; align-items:center; justify-content:space-between; padding:16px; gap:14px; overflow-wrap:anywhere; }
+.preview-body b { display:block; font-size:19px; }
+.preview-body small { display:block; margin-top:5px; color:#50627a; font-size:14px; }
+.preview-code { padding:10px 14px; background:#f5f8ff; color:#245cae; border:1px dashed #7ca5e8; border-radius:12px; text-align:center; min-width:120px; }
+.preview-code span { font-size:10px; font-weight:800; letter-spacing:.08em; }
+.preview-code strong { display:block; font-size:18px; margin-top:3px; }
+/* Arrange related form fields within the current panel. */
+.panel,.fields,.preview-body>* { min-width:0; }
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.preview-body{flex-direction:column;align-items:stretch}.top h1{font-size:25px}}
+
+.end-head,.end-tabs,.quick,#pickEnd { display:flex;align-items:center;justify-content:space-between;gap:10px }
+.end-head { font-size:14px }
+#expiry button,#pickEnd,#clearEnd { font:inherit;font-weight:600;cursor:pointer;border:0;background:transparent;color:#245bb1;border-radius:11px }
+#pickEnd { padding:13px 15px;border:1px solid #cadcf7;background:#f5f9ff;text-align:left;min-height:54px }
+#endText { flex:1 }
+#pickEnd span:last-child { font-size:24px;line-height:1 }
+#expiry { width:min(408px,calc(100% - 20px));max-width:none;max-height:92dvh;padding:clamp(13px,4vw,22px);border:0;border-radius:24px;color:#183255;box-shadow:0 20px 80px #0d23454d }
+#expiry::backdrop { background:#071b3a82;backdrop-filter:blur(4px) }
+body:has(#expiry[open]) { overflow:hidden }
+#expiry h2 { font-size:21px;margin:0 }
+#expiry .end-head button { background:#eff5ff;font-size:24px;width:36px;height:36px;line-height:1 }
+.end-tabs { margin:16px 0 }
+#expiry .end-tabs button { flex:1;padding:10px;text-align:left;font-size:12px;color:#59708f;background:#f4f7fc;border:1px solid transparent }
+#expiry .end-tabs strong { display:block;font-size:15px;color:#17365c;margin-top:4px }
+#expiry .end-tabs button[aria-pressed=true] { background:#eaf3ff;color:#195dbb;border-color:#639afa }
+.days { display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px }
+.weekdays { font-size:12px;font-weight:600;color:#63758e;margin:14px 0 6px }
+#expiry .days button,#expiry .times button { color:#213e64;font-size:15px;height:39px;padding:0 }
+#expiry button:enabled:hover,#pickEnd:hover { background:#e3efff }
+#expiry .days button[aria-current=date] { box-shadow:inset 0 0 0 1px #5797ed }
+#expiry button:disabled { opacity:.35;cursor:default }
+#expiry .days button[aria-pressed=true],#expiry .times button[aria-pressed=true],#expiry #applyEnd { background:#2164cf;color:white }
+.time-grid { display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center;font-size:13px;font-weight:600;color:#59708f }
+.times { height:203px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;background:#f5f8fe;border-radius:14px;padding:4px;margin-top:8px }
+#expiry .times button { display:block;width:100%;font-size:18px;font-variant-numeric:tabular-nums }
+#expiry .quick button { flex:1;background:#eaf3ff;padding:9px 0;font-size:14px;margin-top:12px }
+#endHint { text-align:center;font-size:13px;color:#506887;margin:13px 0 }
+#expiry #applyEnd { width:100%;min-height:46px }
+#expiry #applyEnd:enabled:hover { background:#174eaa }
+#previewOffer:empty { display:none }
+#previewCode:empty { min-height:1em }
+.top { justify-content:flex-start;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px 18px }
+.top .jr-wordmark { font-size:32px }
+.top h1 { font-size:22px;font-weight:650 }
+@media(max-width:520px){.top h1{font-size:17px}.top .jr-wordmark{font-size:26px}}
+</style>
+<script src="./js/admin-session.js?v=4"></script>
+<link rel="stylesheet" href="/css/panel-preferences.css?v=2">
+<script src="/js/panel-preferences.js?v=4"></script>
+</head>
+<body class="editor"><main class="page">
+<!-- Identify the campaign editor and its current section. -->
+<header class="top"><span class="jr-wordmark">Jet<span>Rent</span></span><h1>Kampanya Yönetimi</h1></header>
+<div class="grid">
+<section class="panel"><h2><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v5a3 3 0 0 0 0 6v5H3v-5a3 3 0 0 0 0-6zM9 15l6-6m-6 0h.1m5.9 6h.1"/></svg>Kuponlu kampanya oluştur</h2>
+<!-- Collect a title, coupon code and discount conditions for the new campaign. -->
+<form id="campaignForm" class="fields">
+<input id="title" maxlength="90" required placeholder="Kampanya başlığı (Örn: İlk kiralamana özel)">
+<input id="slogan" maxlength="130" required placeholder="Kısa slogan (Örn: Yola avantajlı çık!)">
+<input id="code" maxlength="32" required placeholder="Kupon kodu" autocomplete="off">
+<!-- Choose between a percentage reduction and a fixed amount. -->
+<div class="row"><select id="discountType"><option value="percent">Yüzde indirim (%)</option><option value="fixed">Sabit indirim</option></select><input id="discountValue" type="number" min="0.01" step="0.01" required placeholder="İndirim miktarı"></div>
+<p class="help">Yüzde indirimine üst limit koyabilirsin. Sabit indirim seçilen para biriminde geçerlidir.</p>
+<select id="currency"><option value="TRY">TL</option><option value="GBP">GBP</option><option value="EUR">EUR</option><option value="USD">USD</option></select>
+
+<div class="duration-heading end-head">
+  <b id="minimumTitle">Minimum kiralama süresi</b>
+  <!-- Convert the day and hour fields into a single minimum rental length. -->
+  <output id="minimumTotal" for="minimumDays minimumHours" aria-live="polite" hidden></output>
+</div>
+<div class="duration-input" role="group" aria-labelledby="minimumTitle" aria-describedby="minimumHelp">
+  <label>Gün<input id="minimumDays" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+  <label>Saat<input id="minimumHours" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+</div>
+<p class="help" id="minimumHelp">Kupon için süre şartı yoksa boş bırakın.</p>
+<div class="end-head"><b>Bitiş tarihi ve saati</b><button type="button" id="clearEnd" hidden>Temizle</button></div>
+<input id="campaignEnd" type="hidden">
+<!-- Open the date and time picker without submitting the campaign. -->
+<button type="button" id="pickEnd" aria-haspopup="dialog">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="4"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></svg>
+  <span id="endText">Tarih ve saat seç</span><span aria-hidden="true">›</span>
+</button>
+<label class="check"><input id="firstRental" type="checkbox"> Yalnızca hesabın ilk kiralamasında kullanılabilsin</label>
+
+
+
+<!-- Display validation or save feedback next to the form. -->
+<button class="primary" type="submit">Kampanyayı yayınla</button><div class="status" id="formStatus" role="status"></div>
+</form></section>
+<!-- Show the customer-facing offer beside the form before saving it. -->
+<div class="campaign-side"><div class="preview">
+  <div class="campaign-promo-banner">
+    <div class="campaign-offer">
+      <div class="offer-brand"><span class="jr-wordmark">Jet<span>Rent</span></span>SANA ÖZEL</div>
+      <strong id="previewOffer"></strong>
+      <em>İNDİRİM</em>
+    </div>
+  </div>
+  <div class="preview-body">
+    <!-- Preview the title and code as the manager edits the coupon. -->
+    <div><b id="previewTitle"></b><small id="previewSlogan"></small></div>
+    <div class="preview-code"><span>KUPON KODU</span><strong id="previewCode"></strong></div>
+  </div>
+</div>
+<!-- Insert the current campaigns and their individual removal controls here. -->
+<section class="panel"><h2><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h2m4 0h10M4 12h2m4 0h10M4 17h2m4 0h10"/></svg>Aktif kampanyalar</h2><p class="info">Buradan kuponlu ve eski araç fiyatı kampanyalarını ayrı ayrı silebilirsin.</p><div id="campaignList" class="list"><div class="empty">Kampanyalar yükleniyor…</div></div><div class="status" id="listStatus" role="status"></div></section>
+</div></div></main><dialog id="expiry" aria-labelledby="expiryHeading">
+  <!-- Edit the expiry in a dialog so the manager can cancel unfinished changes. -->
+  <div class="end-head"><h2 id="expiryHeading">Kampanya bitişi</h2><button id="cancelEnd" aria-label="Kapat">×</button></div>
+  <div class="end-tabs">
+    <button id="dateTab" aria-controls="datePane">Tarih<strong id="dateText">Tarih seç</strong></button>
+    <button id="timeTab" aria-controls="timePane">Saat<strong id="timeText">Saat seç</strong></button>
+  </div>
+  <!-- Select the local day and move between calendar months. -->
+  <section id="datePane">
+    <div class="end-head"><button id="prevMonth" aria-label="Önceki ay">‹</button><strong id="monthText" aria-live="polite"></strong><button id="nextMonth" aria-label="Sonraki ay">›</button></div>
+    <div class="days weekdays" aria-hidden="true"><span>Pzt</span><span>Sal</span><span>Çar</span><span>Per</span><span>Cum</span><span>Cmt</span><span>Paz</span></div>
+    <div class="days" id="endDays"></div>
+  </section>
+  <!-- Choose the hour and minute that complete the expiration time. -->
+  <section id="timePane" hidden>
+    <div class="time-grid">
+      <div>Saat<div class="times" id="hours"></div></div>
+      <div>Dakika<div class="times" id="minutes"></div></div>
+    </div>
+    <div class="quick"><button data-time="12:00">12:00</button><button data-time="18:00">18:00</button><button data-time="23:59">23:59</button></div>
+  </section>
+  <p id="endHint" role="status"></p>
+  <button id="applyEnd">Uygula</button>
+</dialog>
+<script>
+(() => {
+ // Find the page element needed by the current control.
+ const api=parent.location.origin, $=id=>document.getElementById(id);
+ // Escape special characters before placing a value in generated HTML.
+ const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ // Keep the draft separate until the user confirms the minute.
+ const dialog=$('expiry'), pad=n=>String(n).padStart(2,'0');
+ const dayMs=86400000;
+ // Check which language the panel is displaying.
+ const isEnglish=()=>document.documentElement.lang==='en';
+ // Pick the locale used to format numbers and dates.
+ const locale=()=>isEnglish()?'en-GB':'tr-TR';
+ // Return the caption that matches the panel language.
+ const trEn = (tr,en) => isEnglish() ? en : tr;
+ // Format the preview amount using the panel locale.
+ const formatNumber = value => Number(value).toLocaleString(locale(),{maximumFractionDigits:2});
+ // Distinguish a percentage discount from a fixed amount in a currency.
+ const discountLabel = (percent,amount,currency) => {
+   const number = formatNumber(amount);
+   return percent ? trEn('%'+number,number+'%') : number+' '+currency;
+ };
+ const messages = {
+   saving:['Kampanya kaydediliyor…','Saving campaign…'],
+   published:['Kupon kampanyası yayınlandı.','Coupon campaign published.'],
+   saveError:['Kampanya eklenemedi.','Could not save the campaign.'],
+   loadError:['Kampanyalar alınamadı.','Could not load campaigns.'],
+   deleted:['Kampanya silindi.','Campaign deleted.'],
+   deleteError:['Kampanya silinemedi.','Could not delete the campaign.'],
+   missing:['Bitiş tarihini ve saatini seçin.','Select an end date and time.'],
+   range:['Bitiş tarihi ve saati gelecek 365 gün içinde olmalı.','Select an end date and time within the next 365 days.'],
+   'Başlık, slogan ve 3-32 karakterli kupon kodu gerekli.':['Başlık, slogan ve 3-32 karakterli kupon kodu gerekli.','Enter a title, a slogan and a coupon code with 3–32 characters.'],
+   'Bitiş tarihi ve saatini kontrol edin.':['Bitiş tarihi ve saatini kontrol edin.','Check the end date and time.'],
+   'İndirim veya geçerlilik süresi bilgilerini kontrol edin.':['İndirim veya geçerlilik süresi bilgilerini kontrol edin.','Check the discount and validity period.'],
+   'Bu kupon kodu zaten kullanılıyor.':['Bu kupon kodu zaten kullanılıyor.','This coupon code is already in use.'],
+   'Kupon kampanyası kaydedilemedi.':['Kupon kampanyası kaydedilemedi.','Could not save the coupon campaign.'],
+   'Kampanya bulunamadı.':['Kampanya bulunamadı.','Campaign not found.'],
+   'Kupon kampanyası silinemedi.':['Kupon kampanyası silinemedi.','Could not delete the coupon campaign.'],
+   'Kupon kampanyası silindi.':['Kupon kampanyası silindi.','Coupon campaign deleted.'],
+   'Kampanya başarıyla kaldırıldı!':['Kampanya başarıyla kaldırıldı!','Campaign removed successfully.']
+ };
+ // Translate the current campaign state for the campaign list.
+ function statusText(id,key,serverMessage='') {
+   const element=$(id);
+   element.dataset.message=key;
+   element.dataset.response=serverMessage;
+   const pair=messages[key];
+   const known=Object.hasOwn(messages,serverMessage) ? messages[serverMessage] : null;
+   element.textContent=isEnglish() ? (known || pair)[1] : serverMessage || pair[0];
+ }
+
+
+ // The admin chooses a local wall time. Reject nonexistent times during DST transitions.
+ function localDay(ms){
+   const d=new Date(ms);
+   return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+ }
+ // Turn the selected calendar fields into a single point in time.
+ function instant(value){
+   const date=new Date(value);
+   const local=localDay(date)+'T'+pad(date.getHours())+':'+pad(date.getMinutes());
+   return local===value ? date.getTime() : NaN;
+ }
+
+
+  // Format the chosen day for the date control.
+  const dayLabel=day=>new Date(day+'T12:00:00Z').toLocaleDateString(locale(),{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ // Reject an invalid expiration time before submitting the coupon.
+ const validEnd=value=>{
+   if(value.length!==16) return false;
+   const remaining=instant(value)-Date.now();
+   return remaining>0 && remaining<=365*dayMs;
+ };
+ let day='',hour='',minute='',month='';
+ // Apply the selected end date and refresh the visible value.
+ function setEnd(value){
+   $('campaignEnd').value=value;
+   $('endText').textContent=value ? dayLabel(value.slice(0,10))+' · '+value.slice(11) : (document.documentElement.lang==='en'?'Select date and time':'Tarih ve saat seç');
+   $('clearEnd').hidden=!value;
+ }
+ // Build the day buttons for the month shown in the campaign calendar.
+ function drawMonth(){
+   const first=new Date(month+'-01T00:00:00Z');
+   const today=localDay(Date.now()), last=localDay(Date.now()+365*dayMs);
+   $('monthText').textContent=first.toLocaleDateString(locale(),{month:'long',year:'numeric',timeZone:'UTC'});
+   $('prevMonth').disabled=month<=today.slice(0,7);
+   $('nextMonth').disabled=month>=last.slice(0,7);
+   const grid=$('endDays');
+   grid.replaceChildren();
+   for(let d=1;d<=31;d++){
+     const key=month+'-'+pad(d);
+     if(new Date(first.getTime()+(d-1)*dayMs).toISOString().slice(0,10)!==key) break;
+     const btn=document.createElement('button');
+     btn.textContent=d;
+     if(d===1) btn.style.gridColumnStart=(first.getUTCDay()+6)%7+1;
+     btn.setAttribute('aria-label',dayLabel(key));
+     btn.setAttribute('aria-pressed',key===day);
+     if(key===today) btn.setAttribute('aria-current','date');
+     btn.disabled=key<today || key>last || instant(key+'T23:59')<=Date.now();
+     // Keep the selected day and move to the clock without closing the editor.
+     btn.onclick=()=>{day=key;showPane(true);$('timeTab').focus();};
+     grid.append(btn);
+   }
+ }
+ // Build the hour and minute choices for the expiration time.
+ function drawTimes(){
+   for(const [id,count] of [['hours',24],['minutes',60]]){
+     const col=$(id);
+     if(!col.children.length){
+       for(let i=0;i<count;i++){
+         const btn=document.createElement('button');
+         btn.textContent=pad(i);
+
+         // Record the selected clock value in the draft.
+         btn.onclick=()=>{
+           if(id==='hours') hour=pad(i); else minute=pad(i);
+           refreshEnd();
+         };
+         col.append(btn);
+       }
+     }
+     for(const btn of col.children){
+       const n=btn.textContent;
+       btn.setAttribute('aria-label',(id==='hours'?trEn('Saat','Hour'):trEn('Dakika','Minute'))+' '+n);
+       btn.disabled=id==='hours'
+         ? ![0,59].some(m=>validEnd(day+'T'+n+':'+pad(m))) && !Array.from({length:58},(_,i)=>i+1).some(m=>validEnd(day+'T'+n+':'+pad(m)))
+         : !hour || !validEnd(day+'T'+hour+':'+n);
+       btn.setAttribute('aria-pressed',!btn.disabled && n===(id==='hours'?hour:minute));
+     }
+   }
+   for(const btn of dialog.querySelectorAll('[data-time]')) btn.disabled=!validEnd(day+'T'+btn.dataset.time);
+ }
+ // Combine the selected day, hour and minute into an unconfirmed expiration.
+ const draft=()=>day+'T'+hour+':'+minute;
+ // Synchronize the date field and preview after editing the expiration.
+ function refreshEnd(){
+   const timed=!$('timePane').hidden;
+   if(timed) drawTimes();
+   $('dateText').textContent=day?dayLabel(day):trEn('Tarih seç','Select date');
+   $('timeText').textContent=hour ? hour+':'+(minute||'––') : trEn('Saat seç','Select time');
+   $('timeTab').disabled=!day;
+   $('applyEnd').textContent=timed?trEn('Uygula','Apply'):trEn('Saat seç','Select time');
+   $('applyEnd').disabled=timed?!validEnd(draft()):!day;
+   $('endHint').textContent=timed && hour && minute && !validEnd(draft()) ? (isEnglish()?'Select a valid time in the next 365 days.':'Gelecek 365 gün içinde geçerli bir saat seçin.') : '';
+ }
+ // Move between the calendar and time selection controls.
+ function showPane(timed){
+   $('timePane').hidden=!timed;
+   $('datePane').hidden=timed;
+   $('dateTab').setAttribute('aria-pressed',!timed);
+   $('timeTab').setAttribute('aria-pressed',timed);
+   if(!timed) drawMonth();
+   refreshEnd();
+   if(timed) for(const col of [$('hours'),$('minutes')]){
+     const target=col.querySelector('[aria-pressed=true]') || col.querySelector(':enabled');
+     col.scrollTop=target ? target.offsetTop-col.firstChild.offsetTop-78 : 0;
+   }
+ }
+ // Start the picker from the current expiration or an initial local date.
+ $('pickEnd').onclick=()=>{
+   const value=$('campaignEnd').value;
+   day=value.slice(0,10);hour=value.slice(11,13);minute=value.slice(14);
+   month=(day||localDay(Date.now())).slice(0,7);
+   dialog.showModal();
+   showPane(false);
+   $('dateTab').focus();
+ };
+ // Clear the deadline, cancel the draft or switch between the two parts of the picker.
+ $('clearEnd').onclick=()=>setEnd('');
+ $('cancelEnd').onclick=()=>dialog.close();
+ $('dateTab').onclick=()=>showPane(false);
+ $('timeTab').onclick=()=>showPane(true);
+ // Move the displayed calendar month without applying the draft.
+ for(const [id,delta] of [['prevMonth',-1],['nextMonth',1]]) $(id).onclick=()=>{
+   const date=new Date(month+'-01T00:00:00Z');
+   date.setUTCMonth(date.getUTCMonth()+delta);
+   month=date.toISOString().slice(0,7);
+   drawMonth();
+ };
+ // Copy the preset hour and minute into the draft time.
+ for(const btn of dialog.querySelectorAll('[data-time]')) btn.onclick=()=>{
+   [hour,minute]=btn.dataset.time.split(':');
+   showPane(true);
+ };
+ // Validate the completed draft before copying it into the form.
+ $('applyEnd').onclick=()=>{
+   if($('timePane').hidden){showPane(true);return;}
+   if(!validEnd(draft())){refreshEnd();return;}
+   setEnd(draft());
+   dialog.close();
+ };
+ const minimumDays = $('minimumDays');
+ const minimumHours = $('minimumHours');
+ const minimumTotal = $('minimumTotal');
+ for (const field of [$('discountValue'), minimumDays, minimumHours]) {
+   field.addEventListener('wheel', event => {
+     if (document.activeElement === field && !event.ctrlKey && !event.metaKey) event.preventDefault();
+   }, { passive: false });
+ }
+ // Combine the minimum rental days and hours into one duration.
+ const totalHours = () => Number(minimumDays.value)*24 + Number(minimumHours.value);
+ // Refresh the minimum rental duration shown in the campaign editor.
+ function updateMinimum() {
+   const total = totalHours();
+   const en = document.documentElement.lang === 'en';
+   minimumTotal.hidden = !minimumDays.validity.valid || !minimumHours.validity.valid || !total;
+   const days = Number(minimumDays.value) > 0 ? Math.floor(total / 24) : 0;
+   const hours = total - days * 24;
+   const parts = [];
+   if (days) parts.push(days + (en ? (days === 1 ? ' day' : ' days') : ' gün'));
+   if (hours) parts.push(hours + (en ? (hours === 1 ? ' hour' : ' hours') : ' saat'));
+   minimumTotal.textContent = minimumTotal.hidden ? '' : parts.join(' ');
+ }
+ for (const field of [minimumDays,minimumHours]) field.addEventListener('input',updateMinimum);
+
+ // Clear the previous coupon preview when the campaign form resets.
+ $('campaignForm').addEventListener('reset',()=>{
+   setEnd('');
+   queueMicrotask(updateMinimum);
+ });
+ updateMinimum();
+ // Reflect unsaved form values in the customer-facing coupon preview.
+ const updatePreview=()=>{
+   const percent=$('discountType').value==='percent';
+   const amount=Number($('discountValue').value);
+
+   const offer=amount>0 ? discountLabel(percent,amount,$('currency').selectedOptions[0].textContent) : '';
+   const title=$('title').value.trim(), slogan=$('slogan').value.trim(), code=$('code').value.trim().toUpperCase();
+   $('previewTitle').textContent=title || trEn('Hafta sonuna özel','Weekend special');
+   $('previewSlogan').textContent=slogan || trEn('Rotanı seç, yola daha uygun fiyata çık.','Choose your route and save on your trip.');
+   $('previewCode').textContent=code;
+   $('previewOffer').textContent=offer;
+   $('previewOffer').classList.toggle('wide',offer.length>5);
+ };
+ ['title','slogan','code','discountValue','discountType','currency'].forEach(id=>$(id).addEventListener('input',updatePreview));$('discountType').addEventListener('change',updatePreview);$('currency').addEventListener('change',updatePreview);
+  // Format the campaign deadline for the current language.
+  function formatExpiry(campaign) {
+    const created = campaign.kampanya_created_at || campaign.created_at;
+    const duration = Number(campaign.sure_gun);
+    const expiry = campaign.bitis_tarihi
+      ? new Date(campaign.bitis_tarihi)
+      : new Date(created && duration > 0 ? Date.parse(created) + duration * 86400000 : NaN);
+    if (!Number.isFinite(expiry.getTime())) return '';
+    return new Intl.DateTimeFormat(locale(), { dateStyle:'medium', timeStyle:'short', hourCycle:'h23' }).format(expiry);
+  }
+ let campaignRows=null, loadingFailed=false;
+ // Build campaign cards and their actions, or show the empty list message.
+ function renderCampaigns(){
+   const list=$('campaignList');
+   if(loadingFailed || !campaignRows?.length){
+     const message=loadingFailed ? trEn(...messages.loadError)
+       : campaignRows ? trEn('Aktif kampanya yok.','No active campaigns.')
+       : trEn('Kampanyalar yükleniyor…','Loading campaigns…');
+     list.innerHTML='<div class="empty">'+esc(message)+'</div>';
+     return;
+   }
+   // Build a row for each offer and keep its removal button tied to the campaign ID.
+   list.innerHTML=campaignRows.map(k=>{
+     const coupon=k.kampanya_turu==='kupon', car=k.arac||k;
+     const expiry=formatExpiry(k);
+     const name=coupon ? k.baslik || trEn('Kupon kampanyası','Coupon campaign')
+       : [car.marka,car.model].filter(Boolean).join(' ').trim() || trEn('Araç fiyat kampanyası','Vehicle price campaign');
+     const discount=coupon && discountLabel(k.indirim_turu==='percent',k.indirim_degeri,k.para_birimi);
+     const detail=coupon ? (k.kod||'')+' · '+discount+trEn(' indirim',' off')
+       : formatNumber(k.indirimli_fiyat)+' '+(k.kampanya_para_birimi||k.para_birimi||'')+trEn(' / gün',' / day');
+     const validity=!coupon && trEn(k.sure_gun+' gün geçerli','Valid for '+k.sure_gun+(Number(k.sure_gun)===1?' day':' days'));
+     return `<article class="campaign">
+       <div class="campaign-head">
+         <div><div class="campaign-title">${esc(name)}</div>
+         <div class="campaign-sub">${esc(coupon?(k.slogan||''):detail)}${car.sehir?' · '+esc(car.sehir):''}</div></div>
+         <span class="badge">${trEn(coupon?'Kupon':'Araç fiyatı',coupon?'Coupon':'Vehicle price')}</span>
+       </div>
+       <div class="campaign-head">
+         <small>${esc(coupon?detail:validity)}</small>
+         ${expiry?'<small>'+trEn('Bitiş: ','Ends: ')+esc(expiry)+'</small>':''}
+         <button class="delete" type="button" data-delete="${coupon?'coupon':'vehicle'}" data-id="${esc(coupon?k.promo_id:k.id)}">${trEn('Sil','Delete')}</button>
+       </div>
+     </article>`;
+   }).join('');
+ }
+ // Fetch the current campaigns before rebuilding the list.
+ async function loadCampaigns(){
+   try{
+     const response=await adminFetch(api+'/api/kampanyalar');
+     if(!response.ok)throw Error();
+     campaignRows=await response.json();
+     loadingFailed=!Array.isArray(campaignRows);
+   }catch{loadingFailed=true;}
+   renderCampaigns();
+ }
+
+ // Submit the discount rules and expiration together, then refresh the campaign list.
+ $('campaignForm').addEventListener('submit',async e=>{e.preventDefault();const expiration=$('campaignEnd').value;
+ if(!validEnd(expiration)){
+    statusText('formStatus',expiration?'range':'missing');
+
+    $('pickEnd').focus();
+    return;
+ }
+ const button=$('campaignForm').querySelector('button[type=submit]');
+ button.disabled=true;
+ statusText('formStatus','saving');
+ const data={baslik:$('title').value.trim(),slogan:$('slogan').value.trim(),kod:$('code').value.trim().toUpperCase(),indirim_turu:$('discountType').value,indirim_degeri:$('discountValue').value,para_birimi:$('currency').value,minimum_saat:totalHours(),bitis_tarihi:new Date(instant(expiration)).toISOString(),ilk_kiralama:$('firstRental').checked};
+ try{
+   // Send the validated coupon fields using the administrator session.
+   const r=await adminFetch(api+'/api/kampanya-ekle',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+   const result=await r.json().catch(()=>({}));
+   if(!r.ok){statusText('formStatus','saveError',result.hata);return;}
+   $('campaignForm').reset();
+   updatePreview();
+   statusText('formStatus','published',result.mesaj);
+   await loadCampaigns();
+ }catch{statusText('formStatus','saveError');}
+ finally{button.disabled=false;}
+ });
+ // Identify which campaign the manager selected before requesting its removal.
+ $('campaignList').addEventListener('click',async e=>{
+   const button=e.target.closest('[data-delete]');
+   if(!button)return;
+   const coupon=button.dataset.delete==='coupon';
+   if(!confirm(trEn('Bu kampanyayı silmek istiyor musun?','Delete this campaign?')))return;
+   button.disabled=true;
+   try{
+     const route=coupon?'/api/kupon-kampanya-sil/':'/api/kampanya-sil/';
+     // Use the removal route that corresponds to the selected campaign type.
+     const r=await adminFetch(api+route+encodeURIComponent(button.dataset.id),{method:'DELETE'});
+     const result=await r.json().catch(()=>({}));
+     if(!r.ok){statusText('listStatus','deleteError',result.hata);return;}
+     statusText('listStatus','deleted',result.mesaj);
+     await loadCampaigns();
+   }catch{statusText('listStatus','deleteError');}
+   finally{button.disabled=false;}
+ });
+
+ // Bind the fixed captions once. Form values and campaign names stay in their original language.
+ const captions=[
+   ['.offer-brand','JUST FOR YOU'],['.campaign-offer em','DISCOUNT'],['.preview-code span','COUPON CODE'],
+   ['#dateTab','Date'],['#timeTab','Time'],['.time-grid > div:first-child','Hour'],['.time-grid > div:last-child','Minute'],
+   ...['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((label,i)=>['.weekdays span:nth-child('+(i+1)+')',label])
+ ].map(([selector,en])=>{
+   const node=Array.from(document.querySelector(selector).childNodes).find(n=>n.nodeType===Node.TEXT_NODE && n.nodeValue.trim());
+   const tr=node.nodeValue;
+   return ()=>{node.nodeValue=trEn(tr,tr.replace(tr.trim(),en));};
+ });
+ // Translate the campaign controls and preview without discarding the form.
+ function refreshCampaignLanguage(){
+   for(const update of captions) update();
+   document.title='JetRent | '+trEn('Kampanya Yönetimi','Campaign management');
+   $('discountValue').placeholder=trEn('İndirim miktarı','Discount amount');
+   $('expiryHeading').textContent=trEn('Kampanya bitişi','Campaign end');
+   $('cancelEnd').setAttribute('aria-label',trEn('Kapat','Close'));
+   $('prevMonth').setAttribute('aria-label',trEn('Önceki ay','Previous month'));
+   $('nextMonth').setAttribute('aria-label',trEn('Sonraki ay','Next month'));
+   setEnd($('campaignEnd').value);
+   if(dialog.open) {
+     drawMonth();
+     refreshEnd();
+   }
+   updateMinimum();
+   updatePreview();
+   renderCampaigns();
+   for(const id of ['formStatus','listStatus']){
+     const {message,response}=$(id).dataset;
+     if(message)statusText(id,message,response);
+   }
+ }
+ new MutationObserver(refreshCampaignLanguage).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ refreshCampaignLanguage();
+ loadCampaigns();
+})();
+</script></body></html>

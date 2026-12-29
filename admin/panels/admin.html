@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jet Rent Admin</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <style>
+        /* Set the basic page dimensions and inherited styles before component rules apply. */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 14px;
+        }
+
+        .container {
+            display: flex;
+            gap: 24px;
+            flex-wrap: nowrap;
+            justify-content: flex-start;
+            align-items: stretch;
+            width: min(100%, 1040px);
+        }
+
+        /* Arrange related form fields within the current panel. */
+        .panel {
+            background: white;
+            box-sizing: border-box;
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 8px 26px rgba(24, 39, 75, 0.09);
+            border: 1px solid #e7ebf2;
+            flex: 0 0 500px;
+            width: 500px;
+            min-width: 0;
+            margin-bottom: 0;
+        }
+        .panel h2 { font-size: 19px; margin-bottom: 16px !important; color: #1f2a3d; }
+
+        .input-wrapper {
+            position: relative;
+            margin-bottom: 8px;
+        }
+
+        .inline-group {
+            display: flex;
+            gap: 7px;
+            margin-bottom: 8px;
+        }
+
+        .inline-group .input-wrapper {
+            margin-bottom: 0;
+            flex: 1;
+        }
+
+        .inline-group select { width: auto; min-width: 64px; }
+/* Arrange vehicle information so photo, price and actions can be compared across listings. */
+.vehicle-panel { flex: 0 0 500px; width: 500px; max-width: 100%; }
+        .map-shell { position: relative; height: 230px; margin: 0 0 20px; }
+        #vehicle-map { width: 100%; height: 100%; border-radius: 12px; border: 1px solid #d8dee8; box-sizing: border-box; overflow: hidden; }
+        .map-backdrop { display: none; position: fixed; inset: 0; z-index: 2000; background: transparent; }
+        .map-backdrop.visible { display: block; }
+        .map-shell.map-modal-open { position: fixed; z-index: 2001; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(1100px, calc(100vw - 48px)); height: min(78vh, 760px); margin: 0; padding: 14px; border-radius: 20px; background: #fff; box-shadow: 0 4px 18px rgba(20,55,104,.10); box-sizing: border-box; }
+        .map-action { position: absolute; z-index: 1000; display: grid; place-items: center; width: 42px; height: 42px; padding: 9px; margin: 0; border: 1px solid rgba(255,255,255,.8); border-radius: 12px; color: #17243a; background: rgba(255,255,255,.96); box-shadow: 0 3px 12px rgba(15,23,42,.2); }
+        .map-search { position: absolute; z-index: 1100; top: 10px; left: 10px; right: 10px; display: grid; grid-template-columns: minmax(90px, .8fr) minmax(0, 1.7fr) auto; align-items: center; gap: 5px; padding: 4px; border: 1px solid rgba(210,220,233,.9); border-radius: 13px; background: rgba(255,255,255,.96); box-shadow: 0 4px 18px rgba(20,35,55,.18); box-sizing: border-box; }
+        .map-address-search { grid-template-columns: minmax(0, 1fr); }
+        .map-address-search .input-wrapper { margin: 0; }
+        .map-search input { min-width: 0; height: 32px; padding: 5px 42px 5px 10px; border: 1px solid #dce3ec; border-radius: 8px; background: #fff; color: #253248; font-size: 13px; }
+        .map-search button { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; width: auto; min-width: 54px; height: 32px; margin: 0; padding: 0 12px; border-radius: 8px; background: #1677e8; font-size: 13px; font-weight: 600; white-space: nowrap; }
+        #vehicle-map .leaflet-top.leaflet-left { top: 56px; left: 10px; }
+        .panel .map-search select, .panel .map-search input { height: 32px; padding: 5px 8px; border: 1px solid #dce3ec; }
+        .panel .map-search button { width: auto; min-width: 54px; height: 32px; margin: 0; padding: 0 12px; }
+        /* Keep search inputs and matching suggestions close together. */
+        .map-search-actions { display: flex; flex: 0 0 auto; width: auto; gap: 6px; }
+        .map-search-actions button#mapSearchClearButton { background: #64748b; }
+        #expandMap { right: 12px; bottom: 12px; }
+        #closeMap { display: none !important; }
+        .vehicle-panel .inline-group > .input-wrapper, .vehicle-panel .inline-group > select { flex: 1; width: auto; min-width: 0; }
+        .car-identity-grid, .rate-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .car-identity-grid .input-wrapper, .rate-grid .input-wrapper { min-width: 0; margin-bottom: 0; }
+        .rate-section { margin: 10px 0; padding: 14px; border: 1px solid #e3eaf4; border-radius: 14px; background: linear-gradient(145deg, #fbfdff, #f2f6fc); }
+        .rate-section h3 { margin: 0 0 5px; color: #263854; font-size: 15px; }
+        .rate-section > p { margin: 0 0 12px; color: #71809a; font-size: 12px; }
+        .rate-item { padding: 10px; border: 1px solid #e4eaf2; border-radius: 10px; background: #fff; }
+        .rate-item label { display: block; margin-bottom: 6px; color: #52627a; font-size: 12px; font-weight: 700; }
+        .rate-item input + label { margin-top: 9px; }
+        .rate-currency { display: flex; flex-direction: column; justify-content: center; gap: 12px; min-width: 0; margin: 0; padding: 4px 2px; }
+        .provision-field { min-width: 0; }
+        .provision-field > label { display: block; margin: 0 0 6px; color: #52627a; font-size: 12px; font-weight: 700; }
+        .currency-field { min-width: 0; }
+        .currency-field > label { display: block; margin: 0 0 6px; color: #52627a; font-size: 12px; font-weight: 700; }
+        .plate-fuel-group > .input-wrapper { flex: 1; min-width: 0; }
+        /* Let the fuel menu open relative to its own selector. */
+        .fuel-picker-wrap { overflow: visible; }
+        .fuel-type-picker { position: relative; margin-top: 0; }
+        .panel .fuel-type-picker > button { display: flex; width: 100%; min-height: 38px; justify-content: space-between; align-items: center; gap: 5px; padding: 8px 9px; margin: 0; border: 1px solid #dce3ec; border-radius: 8px; background: #fff; color: #34445d; text-align: left; font-size: 12px; font-weight: 600; }
+        .fuel-type-picker > button .fuel-arrow { flex: 0 0 auto; color: #64748b; font-size: 15px; transition: transform .15s ease; }
+        .fuel-type-options { position: absolute; z-index: 1300; top: calc(100% + 4px); left: 0; right: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #dce3ec; border-radius: 8px; background: #fff; box-shadow: 0 8px 18px rgba(20,35,55,.18); }
+        .fuel-type-options[hidden] { display: none; }
+        .fuel-type-picker > button[aria-expanded="true"] .fuel-arrow { transform: rotate(180deg); }
+        .fuel-type-options label { display: inline-flex; align-items: center; gap: 4px; color: #34445d; font-size: 12px; white-space: nowrap; }
+        .vehicle-panel .fuel-type-options input { width: auto; min-height: 0; margin: 0; padding: 0; border-width: 0; accent-color: #3478d4; }
+        .panel .fuel-type-picker > button { height: 36px; min-height: 36px; box-sizing: border-box; padding: 0 8px; }
+        .vehicle-panel .location-fields input, .vehicle-panel .plate-fuel-group > .input-wrapper > input, .vehicle-panel .car-identity-grid input { height: 36px; min-height: 36px; box-sizing: border-box; }
+        .transmission-picker-wrap { position: relative; margin: 2px 0 8px; }
+        .transmission-picker-wrap > button { width: 100%; height: 38px; min-height: 38px; box-sizing: border-box; padding: 0 9px; border: 1px solid #dce3ec; border-radius: 8px; background: #fff; color: #34445d; text-align: left; font-size: 12px; font-weight: 600; }
+        .transmission-options { position: absolute; z-index: 1300; top: calc(100% + 4px); left: 0; right: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid #dce3ec; border-radius: 8px; background: #fff; box-shadow: 0 8px 18px rgba(20,35,55,.18); }
+        .transmission-options[hidden] { display: none; }
+        .transmission-options label { display: flex; align-items: center; gap: 7px; color: #34445d; font-size: 12px; }
+        .transmission-options input { width: auto !important; min-height: 0; margin: 0; padding: 0; accent-color: #3478d4; }
+        @media (max-width: 420px) { .rate-currency { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 420px) { .car-identity-grid { grid-template-columns: 1fr; } .rate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } .rate-item { padding: 8px; } .rate-item input { min-width: 0; width: 100%; } }
+        .vehicle-panel .input-wrapper { margin-bottom: 8px; }
+        .panel input, .panel select { padding: 8px; border-width: 1.5px; }
+        .panel button { padding: 8px; margin-top: 5px; }
+        #preview-area { margin-top: 5px; gap: 6px; }
+        .img-box { width: 40px; height: 40px; }
+        .vehicle-panel input[type="file"] { margin-top: 8px !important; }
+        .vehicle-panel form > small { display: block; margin: 7px 0; }
+        .panel:not(.vehicle-panel) .input-wrapper { margin-bottom: 13px; }
+        .panel:not(.vehicle-panel) input, .panel:not(.vehicle-panel) select { min-height: 42px; }
+        .panel:not(.vehicle-panel) button { min-height: 44px; margin-top: 10px; }
+        @media (max-width: 1100px) { .container { flex-wrap: wrap; } .panel, .vehicle-panel { flex: 1 1 calc(50% - 12px); } }
+        @media (max-width: 650px) { .container { flex-direction: column; } .panel, .vehicle-panel { flex: 1 1 auto; width: 100%; } #vehicle-map { height: 220px; } }
+        @media (min-width: 1101px) and (max-height: 850px) {
+            body { padding: 4px; }
+            .panel { padding: 14px; }
+            .panel h2 { margin-bottom: 8px !important; }
+            /* In this layout, position the map controls and overlays relative to the visible map area. */
+            .map-shell { height: 200px; }
+            .vehicle-panel .input-wrapper { margin-bottom: 5px; }
+            .inline-group { margin-bottom: 5px; }
+            .panel input, .panel select { padding: 7px; }
+            #preview-area .img-box { width: 34px; height: 34px; }
+        }
+        input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+        input[type="number"]::-webkit-inner-spin-button, input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        #aciklama { width: 100%; min-height: 90px; padding: 9px; border: 1px solid #d8dee8; border-radius: 8px; box-sizing: border-box; resize: vertical; font: inherit; line-height: 1.45; }
+        .location-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+        .address-input-wrap { position: relative; }
+        .address-clear-button { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); width: auto !important; min-width: 0 !important; height: 28px; padding: 0 8px !important; margin: 0 !important; border: 0; border-radius: 7px; background: #64748b !important; color: #fff !important; font-size: 11px !important; line-height: 1; }
+        .address-input-wrap input { padding-right: 64px !important; }
+        @media (max-width: 600px) { .vehicle-panel { width: 100%; } .map-shell { height: 220px; } .map-shell.map-modal-open { width: calc(100vw - 20px); height: 76vh; padding: 8px; } .location-fields { grid-template-columns: 1fr; } .map-search { top: 8px; left: 8px; right: 8px; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; padding: 4px; } .map-search select, .map-search input { height: 32px; font-size: 12px; } .map-search button { min-width: 0; height: 32px; padding: 0 9px; } #vehicle-map .leaflet-top.leaflet-left { top: 54px; left: 8px; } }
+
+        input,
+        select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        .suggestions {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #ddd;
+            max-height: 120px;
+            overflow-y: auto;
+            z-index: 1000;
+            border-radius: 0 0 5px 5px;
+            display: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .suggestion-item {
+            padding: 8px;
+            cursor: pointer;
+        }
+
+        .suggestion-item.active {
+            background-color: #e9ecef;
+        }
+
+        /* Arrange image previews in the order used for uploading. */
+        #preview-area {
+            margin-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .img-box {
+            position: relative;
+            width: 50px;
+            height: 50px;
+        }
+
+        .img-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        .remove-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: red;
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 12px;
+            text-align: center;
+            cursor: pointer;
+            line-height: 18px;
+            font-weight: bold;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        /* Separate feedback and confirmation controls from the content behind them. */
+        .feedback-overlay { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(15, 23, 42, 0.55); }
+        .feedback-overlay.visible { display: flex; }
+        .feedback-dialog { width: min(100%, 360px); padding: 24px; border-radius: 14px; background: #fff; box-shadow: 0 18px 55px rgba(0, 0, 0, 0.25); text-align: center; }
+        .feedback-dialog p { margin: 0 0 18px; line-height: 1.5; }
+        .feedback-dialog button { margin: 0; }
+        .feedback-actions { display: flex; gap: 10px; }
+        .feedback-actions button { flex: 1; }
+        .panel button.map-action { width: 42px; height: 42px; min-width: 42px; padding: 8px; margin: 0; }
+        .panel button#closeMap { width: 44px; height: 44px; min-width: 44px; padding: 0; margin: 0; }
+        /* JetRent vehicle placement map */
+        .map-shell:not(.map-modal-open) { height: clamp(260px, 32vh, 340px); }
+        #vehicle-map { height: 100%; border-radius: 18px; background: #e8f1f8; border-color: #cfdeed; cursor: crosshair; }
+        #mapAddressSearch { display: block; inset: 12px 12px auto; padding: 0; border: 0; box-shadow: 0 4px 16px #152e551a; }
+        #mapAddressSearch .address-input-wrap { display: flex; align-items: center; }
+        #mapAddressSearch svg { position: absolute; left: 13px; color: #2567bc; pointer-events: none; }
+        #mapAddressSearch input { height: 43px; padding: 0 78px 0 40px !important; border-radius: 13px; border: 1px solid #d5e2ef; font: 14px 'Segoe UI', sans-serif; }
+        #mapAddressSearch input:focus { outline: 3px solid #1c74db30; border-color: #4186df; }
+        #mapAddressSearch .address-clear-button { right: 6px; height: 31px; color: #145fb9 !important; background: #eaf3ff !important; font-size: 12px !important; }
+        #vehicle-map .leaflet-top.leaflet-left { top: 67px; left: 12px; }
+        #vehicle-map .leaflet-control-zoom { margin: 0; overflow: hidden; border: 0; border-radius: 13px; box-shadow: 0 3px 14px #14376826; }
+        #vehicle-map .leaflet-control-zoom a { width: 38px; height: 38px; line-height: 38px; color: #164579; border-color: #e2eaf4; }
+        #vehicle-map .leaflet-control-zoom a:hover { background: #eaf3ff; }
+        #vehicle-map .leaflet-control-attribution { background: #ffffffdc; font-size: 10px; border-top-left-radius: 8px; }
+        #vehicle-map .leaflet-control-attribution a { color: #345575; }
+        #mapShell .map-action { color: #164579; right: 12px; bottom: 28px; box-shadow: 0 3px 14px #14376826; }
+        #mapShell.map-modal-open #expandMap { display: none; }
+        #mapShell.map-modal-open #closeMap { display: grid !important; bottom: 40px; right: 26px; font: 28px/1 Arial; }
+        #mapShell.map-modal-open #mapAddressSearch { inset: 24px 24px auto; }
+        .custom-location-pin svg { filter: drop-shadow(0 4px 5px #16325d50); }
+        #mapRetry { position: absolute; z-index: 1001; left: 50%; bottom: 30px; transform: translateX(-50%); width: max-content; max-width: 60%; margin: 0; padding: 10px 14px; border-radius: 12px; background: white; color: #175eaf; box-shadow: 0 3px 14px #14376826; font-size: 13px; }
+        #mapRetry[hidden] { display: none; }
+        #placeResults { position:absolute; top:calc(100% + 5px); left:0; right:0; max-height:158px; overflow:auto; overscroll-behavior:contain; padding:8px; border:1px solid #d2e2f0; border-radius:13px; background:white; box-shadow:0 8px 22px #12386b26; color:#244469; font:14px/1.4 "Segoe UI", sans-serif; text-align:left; }
+        .map-modal-open #placeResults { max-height:min(42vh,360px); }
+        #placeResults [role=option] { cursor:pointer; padding:8px 10px; border-radius:8px; overflow-wrap:anywhere; }
+        #placeResults [role=option]:hover, #placeResults [aria-selected=true] { background:#ebf4ff; color:#0758bb; }
+        #placeResults small { display:block; color:#506883; margin-top:2px; }
+        .map-shell:not(.map-modal-open) { height: clamp(295px,38vh,390px); }
+        .map-shell.map-modal-open { width:min(1380px,calc(100% - clamp(40px,7vw,112px))); height:calc(100dvh - clamp(52px,10dvh,112px)); padding:10px; }
+        #mapAddressSearch { inset:12px 66px auto 12px; }
+        #mapShell.map-modal-open #mapAddressSearch { inset:22px 76px auto 22px; }
+        #mapShell #mapAddressSearch .address-input-wrap, #mapShell #acikAdres { margin:0; }
+        #vehicle-map .leaflet-top.leaflet-right { top:11px; right:11px; }
+        #vehicle-map .locate-me { display:grid; place-items:center; margin:0; padding:0; width:43px; height:43px; background:white; color:#1466db; border:1px solid #d5e2ef; border-radius:13px; box-shadow:0 3px 14px #14376826; }
+        #vehicle-map .locate-me:hover { background:#eaf3ff; }
+        #vehicle-map .locate-me:disabled { opacity:.65; cursor:progress; }
+        #vehicle-map .leaflet-control-zoom { margin:10px 0 0; }
+        #vehicle-map .leaflet-control-zoom a { width:43px; height:39px; line-height:39px; }
+        #mapShell.map-modal-open #closeMap { right:22px; bottom:38px; width:42px; height:42px; }
+        #locationStatus:not(:empty) { position:absolute; bottom:30px; left:14px; z-index:1000; max-width:calc(100% - 92px); padding:9px 12px; border-radius:12px; background:#133154; color:white; font:13px/1.35 'Segoe UI',sans-serif; pointer-events:none; }
+        @media(max-width:450px){
+            #mapAddressSearch input { font-size:12px; padding-left:9px!important; padding-right:54px!important; }
+            #mapAddressSearch svg { display:none; }
+            #mapAddressSearch .address-clear-button { padding:0 4px!important; min-width:0; font-size:11px!important; }
+            #vehicle-map .leaflet-control-attribution { font-size:9px; }
+        }
+    </style>
+<script src="./js/admin-session.js?v=4"></script>
+<script src="./js/place-label.js?v=3"></script>
+    <script src="./js/vehicle-search.js?v=2"></script>
+<link rel="stylesheet" href="/css/panel-preferences.css?v=2">
+<script src="/js/panel-preferences.js?v=4"></script>
+</head>
+
+<body class="editor">
+    <!-- Ask the manager to confirm an action or acknowledge a message without leaving the editor. -->
+    <div id="feedbackOverlay" class="feedback-overlay" role="presentation">
+        <section class="feedback-dialog" role="alertdialog" aria-modal="true" aria-labelledby="feedbackMessage">
+            <p id="feedbackMessage"></p>
+            <div class="feedback-actions">
+                <button id="feedbackCancel" type="button" style="background:#64748b" hidden>Vazgeç</button>
+                <button id="feedbackConfirm" type="button">Tamam</button>
+            </div>
+        </section>
+    </div>
+    <div class="container">
+        <!-- Add vehicles to the fleet and review existing listings. -->
+        <div class="panel vehicle-panel">
+            <h2><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l2-6h10l2 6M3 11h14v6H3zM5 17v2m10-2v2M6 14h1m6 0h1M19 2v6m-3-3h6"/></svg>Araç Ekle</h2>
+            <!-- Submit the vehicle details and photos together so each upload belongs to the correct listing. -->
+            <form id="aracForm" enctype="multipart/form-data" autocomplete="off">
+                <!-- Search for a pickup point or choose it directly on the map. -->
+                <div class="map-shell" id="mapShell">
+                    <div class="map-search map-address-search" id="mapAddressSearch">
+                        <div class="input-wrapper address-input-wrap"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="text" id="acikAdres" name="vehicleFullAddress" placeholder="Okul, hastane, mahalle veya adres ara" autocomplete="off" aria-label="Yer veya adres ara" role="combobox" aria-controls="placeResults" aria-expanded="false" aria-autocomplete="list"><button type="button" class="address-clear-button" id="clearAddressButton" aria-label="Adresi, ili ve ilçeyi temizle" title="Temizle">Temizle</button></div>
+                        <div id="placeResults" hidden role="listbox" aria-label="Konum sonuçları"></div>
+                    </div>
+                    <!-- Leaflet draws the vehicle marker here. The adjacent controls retry or enlarge the map. -->
+                    <div id="vehicle-map" aria-label="Ara&#231; konum haritas&#305;"></div>
+                    <button type="button" hidden id="mapRetry">Harita yüklenemedi · Tekrar dene</button>
+                    <button type="button" class="map-action" id="expandMap" aria-label="Haritay&#305; b&#252;y&#252;t" title="Haritay&#305; b&#252;y&#252;t">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3H3v6M3 3l7 7M15 21h6v-6m0 6-7-7" /></svg>
+                    </button>
+                    <button type="button" class="map-action" id="closeMap" aria-label="Haritayı küçült" title="Haritayı küçült">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h7V3M3 3l7 7m11 4h-7v7m7 0-7-7"/></svg>
+                    </button>
+                    <div id="locationStatus" role="status"></div>
+                </div>
+                <div class="map-backdrop" id="mapBackdrop"></div>
+                <div class="location-fields">
+                    <!-- Keep the selected city and district alongside the address and map coordinates. -->
+                    <div class="input-wrapper"><input type="text" id="sehir" readonly placeholder="Şehir / bölge..." autocomplete="off" required></div>
+                    <div class="input-wrapper"><input type="text" id="ilce" readonly placeholder="İlçe / semt (isteğe bağlı)" autocomplete="off"></div>
+                </div>
+                <input type="hidden" id="latitude" name="latitude"><input type="hidden" id="longitude" name="longitude">
+                <div class="inline-group plate-fuel-group">
+                    <!-- Record the plate separately from the public make and model. -->
+                    <div class="input-wrapper"><input type="text" id="plaka" name="plaka" placeholder="Plaka · Örn: 01 ABC 0001" autocomplete="off" maxlength="16"></div>
+                    <div class="input-wrapper fuel-picker-wrap">
+                        <div class="fuel-type-picker">
+                            <!-- Allow several fuel types to describe one vehicle. -->
+                            <button type="button" id="fuelTypeToggle" aria-expanded="false" aria-controls="fuelTypeOptions"><span id="fuelTypeSelectedText">Yak&#305;t tipini se&#231;in</span><span class="fuel-arrow" aria-hidden="true">&#9662;</span></button>
+                            <div class="fuel-type-options" id="fuelTypeOptions" hidden>
+                                <label><input type="checkbox" name="yakit_turleri" value="benzin">Benzin</label>
+                                <label><input type="checkbox" name="yakit_turleri" value="lpg">LPG</label>
+                                <label><input type="checkbox" name="yakit_turleri" value="dizel">Dizel</label>
+                                <label><input type="checkbox" name="yakit_turleri" value="hibrit">Hibrit</label>
+                                <label><input type="checkbox" name="yakit_turleri" value="elektrik">Elektrik</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="car-identity-grid">
+                    <!-- Restrict the suggested models to the selected manufacturer. -->
+                    <div class="input-wrapper"><input type="text" id="marka" placeholder="Marka..." autocomplete="off" required></div>
+                    <div class="input-wrapper"><input type="text" id="model" placeholder="Model..." autocomplete="off" required></div>
+                </div>
+                <div class="transmission-picker-wrap">
+                    <!-- Select a single transmission option for use in customer filters. -->
+                    <button type="button" id="transmissionToggle" aria-expanded="false" aria-controls="transmissionOptions">Vites tipini seçin <span aria-hidden="true">&#9662;</span></button>
+                    <div class="transmission-options" id="transmissionOptions" hidden>
+                        <label><input type="radio" name="vites_tipi" value="otomatik">Otomatik</label>
+                        <label><input type="radio" name="vites_tipi" value="manuel">Manuel</label>
+                        <label><input type="radio" name="vites_tipi" value="yari_otomatik">Yarı otomatik</label>
+                    </div>
+                </div>                <section class="rate-section" aria-labelledby="rentalRatesTitle">
+                    <!-- Enter prices and distance limits for each rental period before choosing a currency. -->
+                    <h3 id="rentalRatesTitle">Kiralama fiyatlar&#305; ve km s&#305;n&#305;rlar&#305;</h3>
+                    
+                    <div class="rate-grid">
+                        <div class="rate-item"><label for="fiyatDakikalik">Dakikal&#305;k fiyat</label><input type="number" id="fiyatDakikalik" min="0" step="0.01" placeholder="Fiyat / dakika"><label for="kmDakikalik">Dakikal&#305;k km s&#305;n&#305;r&#305;</label><input type="number" id="kmDakikalik" name="km_dakikalik" min="0" step="1" placeholder="Maks. km"></div>
+                        <div class="rate-item"><label for="fiyatSaatlik">Saatlik fiyat</label><input type="number" id="fiyatSaatlik" min="0" step="0.01" placeholder="Fiyat / saat"><label for="kmSaatlik">Saatlik km s&#305;n&#305;r&#305;</label><input type="number" id="kmSaatlik" name="km_saatlik" min="0" step="1" placeholder="Maks. km"></div>
+                        <div class="rate-item"><label for="fiyat">G&#252;nl&#252;k fiyat</label><input type="number" id="fiyat" name="fiyat" min="0" step="0.01" placeholder="Fiyat / g&#252;n" required><label for="kmGunluk">G&#252;nl&#252;k km s&#305;n&#305;r&#305;</label><input type="number" id="kmGunluk" name="km_gunluk" min="0" step="1" placeholder="Maks. km"></div>
+                        <div class="rate-item"><label for="fiyatHaftalik">Haftal&#305;k fiyat</label><input type="number" id="fiyatHaftalik" min="0" step="0.01" placeholder="Fiyat / hafta"><label for="kmHaftalik">Haftal&#305;k km s&#305;n&#305;r&#305;</label><input type="number" id="kmHaftalik" name="km_haftalik" min="0" step="1" placeholder="Maks. km"></div>
+                        <div class="rate-item"><label for="fiyatAylik">Ayl&#305;k fiyat (30 g&#252;n)</label><input type="number" id="fiyatAylik" min="0" step="0.01" placeholder="Fiyat / ay"><label for="kmAylik">Ayl&#305;k km s&#305;n&#305;r&#305;</label><input type="number" id="kmAylik" name="km_aylik" min="0" step="1" placeholder="Maks. km"></div>
+                    <div class="rate-currency">
+                        <div class="provision-field"><label for="provizyon">Provizyon</label><input type="number" id="provizyon" name="provizyon" min="0" step="0.01" placeholder="Provizyon"></div>
+                        <div class="currency-field"><label for="vehicleCurrency">Para birimi</label><select id="vehicleCurrency" name="birim"><option value="TRY">TL</option><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select></div>
+                    </div>
+                    </div>
+
+                </section>
+                <!-- Attach a description and the ordered photos used by the gallery. -->
+                <div class="input-wrapper"><textarea id="aciklama" placeholder="A&#231;&#305;klama (en fazla 100 karakter)" rows="4" maxlength="100"></textarea></div>
+                <input type="file" id="fileInput" name="fotograflar" accept="image/*,.heic,.heif" multiple
+                    style="margin-top:15px;">
+                <small>En fazla 10 fotoğraf seçebilirsiniz.</small>
+                <!-- Keep the thumbnail order consistent with the photos in the multipart request. -->
+                <div id="preview-area"></div>
+                <button type="submit">Araç Ekle</button>
+            </form>
+        </div>
+
+        <!-- Open the editor for vehicle discounts and coupon campaigns. -->
+        <div class="panel">
+            <h2><svg width="21" height="21" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg>Araç Sil</h2>
+            <!-- Narrow the inventory before asking the manager to confirm permanent deletion. -->
+            <form id="aracSilForm">
+                <div class="input-wrapper"><input id="silAracSehir" placeholder="Şehir seçin (isteğe bağlı)" autocomplete="off"></div>
+                <div class="input-wrapper"><input id="silAracIlce" placeholder="İlçe seçin (isteğe bağlı)" autocomplete="off"></div>
+                <div class="input-wrapper"><input id="silAracMarka" placeholder="Marka seçin (isteğe bağlı)" autocomplete="off"></div>
+                <div class="input-wrapper"><input id="silAracModel" placeholder="Model seçin (isteğe bağlı)" autocomplete="off"></div>
+                <div class="input-wrapper"><select id="silAracSelect" required><option value="">Filtreleyin / araç seçin...</option></select></div>
+                <button type="submit">Araç Sil</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+    <script>
+        const DATA = {
+            iller: ["Adana", "Adıyaman", "Afyonkarahisar", "Ağrı", "Amasya", "Ankara", "Antalya", "Artvin", "Aydın", "Balıkesir", "Bilecik", "Bingöl", "Bitlis", "Bolu", "Burdur", "Bursa", "Çanakkale", "Çankırı", "Çorum", "Denizli", "Diyarbakır", "Edirne", "Elazığ", "Erzincan", "Erzurum", "Eskişehir", "Gaziantep", "Giresun", "Gümüşhane", "Hakkari", "Hatay", "Isparta", "Mersin", "İstanbul", "İzmir", "Kars", "Kastamonu", "Kayseri", "Kırklareli", "Kırşehir", "Kocaeli", "Konya", "Kütahya", "Malatya", "Manisa", "Kahramanmaraş", "Mardin", "Muğla", "Muş", "Nevşehir", "Niğde", "Ordu", "Rize", "Sakarya", "Samsun", "Siirt", "Sinop", "Sivas", "Tekirdağ", "Tokat", "Trabzon", "Tunceli", "Şanlıurfa", "Uşak", "Van", "Yozgat", "Zonguldak", "Aksaray", "Bayburt", "Karaman", "Kırıkkale", "Batman", "Şırnak", "Bartın", "Ardahan", "Iğdır", "Yalova", "Karabük", "Kilis", "Osmaniye", "Düzce"],
+            ilceler: {
+                "Adana": ["Aladağ", "Ceyhan", "Çukurova", "Feke", "Imamoğlu", "Karaisalı", "Karatay", "Kozan", "Pozantı", "Saimbeyli", "Sarıçam", "Seyhan", "Tufanbeyli", "Yumurtalık", "Yüreğir"],
+                "Adıyaman": ["Besni", "Çelikhan", "Gerger", "Gölbaşı", "Kâhta", "Merkez", "Samsat", "Sincik", "Tut"],
+                "Afyonkarahisar": ["Başmakçı", "Bayat", "Bolvadin", "Çay", "Çobanlar", "Dazkırı", "Dinar", "Emirdağ", "Evciler", "Hocalar", "İhsaniye", "İscehisar", "Kızılören", "Merkez", "Sandıklı", "Sinanpaşa", "Sultandağı", "Şuhut"],
+                "Ağrı": ["Diyadin", "Doğubayazıt", "Eleşkirt", "Hamur", "Merkez", "Patnos", "Taşlıçay", "Tutak"],
+                "Amasya": ["Göynücek", "Gümüşhacıköy", "Hamamözü", "Merkez", "Merzifon", "Suluova", "Taşova"],
+                "Ankara": ["Akyurt", "Altındağ", "Ayaş", "Bala", "Beypazarı", "Çamlıdere", "Çankaya", "Çubuk", "Elmadağ", "Etimesgut", "Evren", "Gölbaşı", "Güdül", "Haymana", "Kahramankazan", "Kalecik", "Keçiören", "Kızılcahamam", "Mamak", "Nallıhan", "Polatlı", "Pursaklar", "Sincan", "Şereflikoçhisar", "Yenimahalle"],
+                "Antalya": ["Akseki", "Aksu", "Alanya", "Demre", "Döşemealtı", "Elmalı", "Finike", "Gazipaşa", "Gündoğmuş", "İbradı", "Kaş", "Kemer", "Kepez", "Konyaaltı", "Korkuteli", "Kumluca", "Manavgat", "Muratpaşa", "Serik"],
+                "Artvin": ["Ardanuç", "Arhavi", "Borçka", "Hopa", "Kemalpaşa", "Merkez", "Murgul", "Şavşat", "Yusufeli"],
+                "Aydın": ["Bozdoğan", "Buharkent", "Çine", "Didim", "Efeler", "Germencik", "İncirliova", "Karacasu", "Karpuzlu", "Koçarlı", "Köşk", "Kuşadası", "Kuyucak", "Nazilli", "Söke", "Sultanhisar", "Yenipazar"],
+                "Balıkesir": ["Altıeylül", "Ayvalık", "Balya", "Bandırma", "Bigadiç", "Burhaniye", "Dursunbey", "Edremit", "Erdek", "Gömeç", "Gönen", "Havran", "İvrindi", "Karesi", "Kepsut", "Manyas", "Marmara", "Savaştepe", "Sındırgı", "Susurluk"],
+                "Bilecik": ["Bozüyük", "Gölpazarı", "İnhisar", "Merkez", "Osmaneli", "Pazaryeri", "Söğüt", "Yenipazar"],
+                "Bingöl": ["Adaklı", "Genç", "Karlıova", "Kiğı", "Merkez", "Solhan", "Yayladere", "Yedisu"],
+                "Bitlis": ["Adilcevaz", "Ahlat", "Güroymak", "Hizan", "Merkez", "Mutki", "Tatvan"],
+                "Bolu": ["Dörtdivan", "Gerede", "Göynük", "Kıbrıscık", "Mengen", "Merkez", "Mudurnu", "Seben", "Yeniçağa"],
+                "Burdur": ["Ağlasun", "Altınyayla", "Bucak", "Çavdır", "Çeltikçi", "Gölhisar", "Karamanlı", "Kemer", "Merkez", "Tefenni", "Yeşilova"],
+                "Bursa": ["Büyükorhan", "Gemlik", "Gürsu", "Harmancık", "İnegöl", "İznik", "Karacabey", "Keles", "Kestel", "Mudanya", "Mustafakemalpaşa", "Nilüfer", "Orhaneli", "Orhangazi", "Osmangazi", "Yenişehir", "Yıldırım"],
+                "Çanakkale": ["Ayvacık", "Bayramiç", "Biga", "Bozcaada", "Çan", "Eceabat", "Ezine", "Gelibolu", "Gökçeada", "Lapseki", "Merkez", "Yenice"],
+                "Çankırı": ["Atkaracalar", "Bayramören", "Çerkeş", "Eldivan", "Ilgaz", "Kızılırmak", "Korgun", "Kurşunlu", "Merkez", "Orta", "Şabanözü", "Yapraklı"],
+                "Çorum": ["Alaca", "Bayat", "Boğazkale", "Dodurga", "İskilip", "Kargı", "Laçin", "Mecitözü", "Merkez", "Oğuzlar", "Ortaköy", "Osmancık", "Sungurlu", "Uğurludağ"],
+                "Denizli": ["Acıpayam", "Babadağ", "Baklan", "Bekilli", "Ağaçlı", "Beyağaç", "Bozkurt", "Buldan", "Çal", "Çameli", "Çardak", "Çivril", "Güney", "Honaz", "Kale", "Merkezefendi", "Pamukkale", "Sarayköy", "Serinhisar", "Tavas"],
+                "Diyarbakır": ["Bağlar", "Bismil", "Çermik", "Çınar", "Çüngüş", "Dicle", "Eğil", "Ergani", "Hani", "Hazro", "Kayapınar", "Kulp", "Lice", "Silvan", "Sur", "Torul", "Yenişehir"],
+                "Edirne": ["Enez", "Havsa", "İpsala", "Keşan", "Lalapaşa", "Meriç", "Merkez", "Süloğlu", "Uzunköprü"],
+                "Elazığ": ["Ağın", "Alacakaya", "Arıcak", "Baskil", "Karakoçan", "Keban", "Kovancılar", "Maden", "Merkez", "Palu", "Sivrice"],
+                "Erzincan": ["Çayırlı", "İliç", "Kemah", "Kemaliye", "Merkez", "Otlukbeli", "Refahiye", "Tercan", "Üzümlü"],
+                "Erzurum": ["Aşkale", "Aziziye", "Çat", "Hınıs", "Horasan", "İspir", "Karaçoban", "Karaköprü", "Karayazı", "Köprüköy", "Narman", "Oltu", "Olur", "Palandöken", "Pasinler", "Pazaryolu", "Şenkaya", "Tortum", "Uzundere", "Yakutiye"],
+                "Eskişehir": ["Alpu", "Beylikova", "Çifteler", "Günyüzü", "Han", "İnönü", "Mahmudiye", "Mihalgazi", "Mihalıççık", "Odunpazarı", "Sarıgazi", "Seyitgazi", "Sivrihisar", "Tepebaşı"],
+                "Gaziantep": ["Araban", "İslahiye", "Karkamış", "Nizip", "Nurdağı", "Oğuzeli", "Şahinbey", "Şehitkamil", "Yavuzeli"],
+                "Giresun": ["Alucra", "Bulancak", "Çamoluk", "Çanakçı", "Dereli", "Doğankent", "Espiye", "Eynesil", "Görele", "Güce", "Keşap", "Merkez", "Piraziz", "Şebinkarahisar", "Tirebolu", "Yağlıdere"],
+                "Gümüşhane": ["Kelkit", "Köse", "Kürtün", "Merkez", "Şiran", "Torul"],
+                "Hakkari": ["Çukurca", "Derecik", "Merkez", "Şemdinli", "Yüksekova"],
+                "Hatay": ["Altınözü", "Antakya", "Arsuz", "Belen", "Defne", "Dörtyol", "Erzin", "Hassa", "İskenderun", "Kırıkhan", "Kumlu", "Payas", "Reyhanlı", "Samandağ", "Yayladağı"],
+                "Isparta": ["Aksu", "Atabey", "Eğirdir", "Gelendost", "Gönen", "Keçiborlu", "Merkez", "Senirkent", "Sütçüler", "Şarkikaraağaç", "Uluborlu", "Yalvaç", "Yenişarbademli"],
+                "Mersin": ["Akdeniz", "Anamur", "Aydıncık", "Bozyazı", "Çamlıyayla", "Erdemli", "Gülnar", "Mezitli", "Silifke", "Tarsus", "Toroslar", "Yenişehir"],
+                "İstanbul": ["Adalar", "Arnavutköy", "Ataşehir", "Avcılar", "Bağcılar", "Bahçelievler", "Bakırköy", "Başakşehir", "Bayrampaşa", "Beşiktaş", "Beykoz", "Beylikdüzü", "Beyoğlu", "Büyükçekmece", "Çatalca", "Çekmeköy", "Esenler", "Esenyurt", "Eyüpsultan", "Fatih", "Gaziosmanpaşa", "Güngören", "Kadıköy", "Kağıthane", "Kartal", "Küçükçekmece", "Maltepe", "Pendik", "Sancaktepe", "Sarıyer", "Silivri", "Sultanbeyli", "Sultangazi", "Şile", "Şişli", "Tuzla", "Ümraniye", "Üsküdar", "Zeytinburnu"],
+                "İzmir": ["Aliağa", "Balçova", "Bayındır", "Bayraklı", "Bergama", "Beydağ", "Bornova", "Buca", "Çeşme", "Çiğli", "Dikili", "Foça", "Gaziemir", "Güzelbahçe", "Karabağlar", "Karaburun", "Karşıyaka", "Kemalpaşa", "Kınık", "Kiraz", "Konak", "Menderes", "Menemen", "Narlıdere", "Ödemiş", "Seferihisar", "Selçuk", "Tire", "Torbalı", "Urla"],
+                "Kars": ["Akyaka", "Arpaçay", "Digor", "Kağızman", "Merkez", "Sarıkamış", "Selim", "Susuz"],
+                "Kastamonu": ["Abana", "Ağlı", "Araç", "Azdavay", "Bozkurt", "Cide", "Çatalzeytin", "Daday", "Devrekani", "Doğanyurt", "Hanönü", "İhsangazi", "İnebolu", "Küre", "Merkez", "Pınarbaşı", "Seydiler", "Şenpazar", "Taşköprü", "Tosya"],
+                "Kayseri": ["Akkışla", "Bünyan", "Develi", "Felicak", "Hacılar", "İncesu", "Kocasinan", "Melikgazi", "Pınarbaşı", "Sarıoğlan", "Sarız", "Talas", "Tomarza", "Yahyalı", "Yeşilhisar"],
+                "Kırklareli": ["Babaeski", "Demirköy", "Kofçaz", "Lüleburgaz", "Merkez", "Pehlivanköy", "Pınarhisar", "Vize"],
+                "Kırşehir": ["Akpınar", "Akçakent", "Boztepe", "Çiçekdağı", "Kaman", "Merkez", "Mucur"],
+                "Kocaeli": ["Başiskele", "Çayırova", "Darıca", "Derince", "Dilovası", "Gebze", "Gölcük", "İzmit", "Kandıra", "Karamürsel", "Kartepe", "Körfez"],
+                "Konya": ["Ahırlı", "Akören", "Akşehir", "Altınekin", "Beyşehir", "Bozkır", "Cihanbeyli", "Çeltik", "Çumra", "Derbent", "Derebucak", "Doğanhisar", "Emirgazi", "Ereğli", "Güneysınır", "Hadim", "Halkapınar", "Hüyük", "Ilgın", "Kadınhanı", "Karaparat", "Karatay", "Kulu", "Meram", "Sarayönü", "Selçuklu", "Seydişehir", "Taşkent", "Tuzlukçu", "Yalıhüyük", "Yunak"],
+                "Kütahya": ["Altıntaş", "Aslanapa", "Çavdarhisar", "Domaniç", "Dumlupınar", "Emet", "Gediz", "Hisarcık", "Merkez", "Pazarlar", "Şaphane", "Simav", "Tavşanlı"],
+                "Malatya": ["Akçadağ", "Arapgir", "Arguvan", "Battalgazi", "Darende", "Doğanşehir", "Doğanyol", "Hekimhan", "Kale", "Kuluncak", "Pütürge", "Yazıhan", "Yeşilyurt"],
+                "Manisa": ["Ahmetli", "Akhisar", "Alaşehir", "Demirci", "Gölmarmara", "Gördes", "Kırkağaç", "Köprübaşı", "Kula", "Salihli", "Sarıgöl", "Saruhanlı", "Selendi", "Soma", "Şehzadeler", "Turgutlu", "Yunusemre"],
+                "Kahramanmaraş": ["Afşin", "Andırın", "Çağlayancerit", "Dulkadiroğlu", "Ekinözü", "Elbistan", "Göksun", "Nurhak", "Onikişubat", "Pazarcık", "Türkoğlu"],
+                "Mardin": ["Artuklu", "Dargeçit", "Derik", "Kızıltepe", "Mazıdağı", "Midyat", "Nusaybin", "Ömerli", "Savur", "Yeşilli"],
+                "Muğla": ["Bodrum", "Dalaman", "Datça", "Fethiye", "Kavaklıdere", "Köyceğiz", "Marmaris", "Menteşe", "Milas", "Ortaca", "Seydikemer", "Ula", "Yatağan"],
+                "Muş": ["Bulanık", "Hasköy", "Korkut", "Malazgirt", "Merkez", "Varto"],
+                "Nevşehir": ["Acıgöl", "Avanos", "Derinkuyu", "Gülşehir", "Hacıbektaş", "Kozaklı", "Merkez", "Ürgüp"],
+                "Niğde": ["Altunhisar", "Bor", "Çamardı", "Çiftlik", "Merkez", "Ulukışla"],
+                "Ordu": ["Akkuş", "Altınordu", "Aybastı", "Çamaş", "Çatalpınar", "Çaybaşı", "Fatsa", "Gölköy", "Gülyalı", "Gürgentepe", "İkizce", "Kabadüz", "Kabataş", "Korgan", "Kumru", "Mesudiye", "Perşembe", "Ulubey", "Ünye"],
+                "Rize": ["Ardeşen", "Çamlıhemşin", "Çayeli", "Derepazarı", "Fındıklı", "Güneysu", "Hemşin", "İkizdere", "İyidere", "Kalkandere", "Merkez", "Pazar"],
+                "Sakarya": ["Adapazarı", "Akyazı", "Arifiye", "Erenler", "Ferizli", "Geyve", "Hendek", "Karapürçek", "Karasu", "Kaynarca", "Kocaali", "Pamukova", "Sapanca", "Serdivan", "Söğütlü", "Taraklı"],
+                "Samsun": ["Alaçam", "Asarcık", "Atakum", "Ayvacık", "Bafra", "Canik", "Çarşamba", "Havza", "İlkadım", "Kavak", "Ladik", "Ondokuzmayıs", "Salıpazarı", "Tekkeköy", "Terme", "Vezirköprü", "Yakakent"],
+                "Siirt": ["Baykan", "Eruh", "Kurtalan", "Merkez", "Pervari", "Şirvan", "Tillo"],
+                "Sinop": ["Ayancık", "Boyabat", "Dikmen", "Durağan", "Erfelek", "Gerze", "Merkez", "Saraydüzü", "Türkeli"],
+                "Sivas": ["Akıncılar", "Altınyayla", "Divriği", "Doğanşar", "Gemerek", "Gölova", "Gürün", "Hafik", "İmranlı", "Kangal", "Koyulhisar", "Merkez", "Suşehri", "Şarkışla", "Ulaş", "Yıldızeli", "Zara"],
+                "Tekirdağ": ["Çerkezköy", "Çorlu", "Ergene", "Hayrabolu", "Kapaklı", "Malkara", "Marmaraereğlisi", "Muratlı", "Saray", "Süleymanpaşa", "Çorlu", "Şarköy"],
+                "Tokat": ["Almus", "Artova", "Başçiftlik", "Erbaa", "Niksar", "Pazar", "Reşadiye", "Sulusaray", "Turhal", "Yeşilyurt", "Zile"],
+                "Trabzon": ["Akçaabat", "Araklı", "Arsin", "Beşikdüzü", "Çarşıbaşı", "Çaykara", "Dernekpazarı", "Düzköy", "Hayrat", "Köprübaşı", "Maçka", "Of", "Ortahisar", "Sürmene", "Şalpazarı", "Tonya", "Vakfıkebir", "Yomra"],
+                "Tunceli": ["Çemişgezek", "Hozat", "Mazgirt", "Merkez", "Nazımiye", "Ovacık", "Pertek", "Pülümür"],
+                "Şanlıurfa": ["Akçakale", "Birecik", "Bozova", "Ceylanpınar", "Eyyübiye", "Halfeti", "Haliliye", "Harran", "Hilvan", "Siverek", "Suruç", "Viranşehir"],
+                "Uşak": ["Banaz", "Eşme", "Karahallı", "Merkez", "Sivaslı", "Ulubey"],
+                "Van": ["Bahçesaray", "Başkale", "Çaldıran", "Çatak", "Edremit", "Erciş", "Gevaş", "Gürpınar", "İpekyolu", "Muradiye", "Özalp", "Saray", "Tuşba"],
+                "Yozgat": ["Aydıncık", "Boğazlıyan", "Çandır", "Çayıralan", "Çekerek", "Kadışehri", "Merkez", "Saraykent", "Sarıkaya", "Sorgun", "Şefaatli", "Yenifakılı", "Yerköy"],
+                "Zonguldak": ["Alaplı", "Çaycuma", "Devrek", "Gökçebey", "Kdz. Ereğli", "Merkez"],
+                "Aksaray": ["Ağaçören", "Eskil", "Gülağaç", "Güzelyurt", "Merkez", "Ortaköy", "Sarıyahşi", "Sultanhanı"],
+                "Bayburt": ["Aydıntepe", "Demirözü", "Merkez"],
+                "Karaman": ["Ayrancı", "Başyayla", "Ermenek", "Kazımkarabekir", "Merkez", "Sarıveliler"],
+                "Kırıkkale": ["Bahşılı", "Balışeyh", "Çelebi", "Delice", "Karakeçili", "Keskin", "Merkez", "Sulakyurt", "Yahşihan"],
+                "Batman": ["Beşiri", "Gercüş", "Hasankeyf", "Kozluk", "Merkez", "Sason"],
+                "Şırnak": ["Beytüşşebap", "Cizre", "Güçlükonak", "İdil", "Merkez", "Silopi", "Uludere"],
+                "Bartın": ["Amasra", "Kurucaşile", "Merkez", "Ulus"],
+                "Ardahan": ["Çıldır", "Damal", "Göle", "Hanak", "Merkez", "Posof"],
+                "Iğdır": ["Aralık", "Karakoyunlu", "Merkez", "Tuzluca"],
+                "Yalova": ["Altınova", "Armutlu", "Çınarcık", "Çiftlikköy", "Merkez", "Termal"],
+                "Karabük": ["Eflani", "Eskipazar", "Merkez", "Ovacık", "Safranbolu", "Yenice"],
+                "Kilis": ["Elbeyli", "Merkez", "Musabeyli", "Polateli"],
+                "Osmaniye": ["Bahçe", "Düziçi", "Hasanbeyli", "Kadirli", "Merkez", "Sumbas", "Toprakkale"],
+                "Düzce": ["Akçakoca", "Cumayeri", "Çilimli", "Gölyaka", "Gümüşova", "Kaynaşlı", "Merkez", "Yığılca"]
+            },
+            markalar: ["Alfa Romeo", "Audi", "BMW", "Bentley", "Bugatti", "Cadillac", "Chevrolet", "Chery", "Chrysler", "Citroen", "Cupra", "Dacia", "Dodge", "Ferrari", "Fiat", "Ford", "Honda", "Hyundai", "Isuzu", "Jaguar", "Jeep", "Kia", "Lamborghini", "Land Rover", "Lexus", "Maserati", "Mazda", "McLaren", "Mercedes-Benz", "Mini", "Mitsubishi", "Nissan", "Opel", "Peugeot", "Porsche", "Range Rover", "Renault", "Rolls-Royce", "Seat", "Skoda", "Subaru", "Suzuki", "Tesla", "Togg", "Toyota", "Volkswagen", "Volvo"],
+            modeller: { "Alfa Romeo": ["Giulia", "Giulietta", "159", "156", "147", "166", "Brera", "Spider", "GT", "MiTo", "Stelvio", "Tonale"], "Audi": ["A1", "A3", "A4", "A5", "A6", "A7", "A8", "S1", "S3", "S4", "S5", "S6", "S7", "S8", "RS3", "RS4", "RS5", "RS6", "RS7", "RSQ3", "RSQ8", "Q2", "Q3", "Q4 e-tron", "Q5", "Q6 e-tron", "Q7", "Q8", "SQ5", "SQ7", "SQ8", "TT", "TTS", "TT RS", "R8", "e-tron GT"], "BMW": ["116i", "118i", "120i", "125i", "128ti", "M135i", "218i", "220i", "228i", "M240i", "316i", "318i", "320i", "328i", "330i", "340i", "M3", "420i", "430i", "440i", "M4", "520i", "530i", "540i", "550i", "M5", "630i", "640i", "650i", "740i", "750i", "760Li", "M760Li", "840i", "850i", "M8", "X1", "X2", "X3", "X4", "X5", "X6", "X7", "XM", "Z4", "i3", "i4", "i5", "i7", "i8", "iX"], "Bentley": ["Continental GT", "Flying Spur", "Bentayga", "Mulsanne", "Arnage"], "Bugatti": ["Veyron", "Chiron", "Divo", "Centodieci", "Bolide", "Tourbillon"], "Cadillac": ["ATS", "CTS", "CT4", "CT5", "CT6", "Escalade", "XT4", "XT5", "XT6", "Lyriq"], "Chery": ["Tiggo 2", "Tiggo 4", "Tiggo 7", "Tiggo 8", "Omoda 5"], "Chrysler": ["300C", "Pacifica", "Voyager"], "Citroen": ["C1", "C2", "C3", "C3 Aircross", "C4", "C4 X", "C5", "C5 Aircross", "Berlingo", "Jumpy", "Saxo"], "Cupra": ["Leon", "Formentor", "Ateca", "Born", "Terramar"], "Dacia": ["Sandero", "Stepway", "Logan", "Duster", "Jogger", "Spring"], "Dodge": ["Challenger", "Charger", "Durango", "Nitro", "Journey", "Viper"], "Ferrari": ["360", "430", "458", "488", "F8", "Roma", "812 Superfast", "Purosangue", "SF90 Stradale", "LaFerrari"], "Fiat": ["500", "500X", "Albea", "Brava", "Bravo", "Doblo", "Egea", "Fiorino", "Linea", "Marea", "Palio", "Punto", "Tempra", "Tipo"], "Ford": ["Fiesta", "Focus", "Fusion", "Mondeo", "Mustang", "GT", "Explorer", "Escape", "Kuga", "Puma", "Edge", "Everest", "Ranger", "F-150", "Tourneo Courier", "Tourneo Connect"], "Honda": ["Civic", "Accord", "City", "Jazz", "CR-V", "HR-V", "ZR-V", "Pilot", "NSX", "S2000", "Integra", "Prelude"], "Hyundai": ["Accent", "Elantra", "Excel", "Getz", "i10", "i20", "i30", "Sonata", "Tucson", "Santa Fe", "Kona", "Bayon", "IONIQ 5", "IONIQ 6"], "Isuzu": ["D-Max", "MU-X", "Trooper"], "Jaguar": ["XE", "XF", "XJ", "XK", "F-Type", "E-Pace", "F-Pace", "I-Pace"], "Jeep": ["Compass", "Cherokee", "Grand Cherokee", "Wrangler", "Renegade", "Gladiator", "Commander"], "Kia": ["Picanto", "Rio", "Cerato", "Ceed", "Stonic", "Sportage", "Sorento", "Telluride", "EV6", "K5"], "Lamborghini": ["Gallardo", "Huracan", "Aventador", "Revuelto", "Murcielago", "Urus"], "Land Rover": ["Defender", "Discovery", "Discovery Sport", "Freelander"], "Range Rover": ["Evoque", "Velar", "Sport", "Autobiography", "Vogue"], "Lexus": ["IS", "ES", "GS", "LS", "RC", "LC", "UX", "NX", "RX", "GX", "LX", "LFA"], "Maserati": ["Ghibli", "Levante", "Quattroporte", "GranTurismo", "GranCabrio", "MC20"], "Mazda": ["Mazda2", "Mazda3", "Mazda6", "CX-3", "CX-5", "CX-30", "CX-60", "CX-90", "MX-5", "RX-7", "RX-8"], "McLaren": ["540C", "570S", "600LT", "650S", "720S", "750S", "765LT", "Artura", "GT/GTS", "P1", "Senna"], "Mercedes-Benz": ["A180", "A200", "A45 AMG", "B180", "C180", "C200", "C300", "C43 AMG", "C63 AMG", "CLA180", "CLA200", "CLS", "E200", "E300", "E53 AMG", "E63 AMG", "S350", "S400", "S500", "S580", "Maybach S680", "GLA", "GLB", "GLC", "GLE", "GLS", "G63 AMG", "SL", "AMG GT"], "Mini": ["Cooper", "Clubman", "Countryman", "Paceman"], "Mitsubishi": ["Lancer", "Lancer Evolution", "Colt", "ASX", "Outlander", "Pajero", "Eclipse Cross", "Galant"], "Nissan": ["Micra", "Almera", "Sunny", "Sentra", "Maxima", "Altima", "Juke", "Qashqai", "X-Trail", "Pathfinder", "Patrol", "Navara", "370Z", "GT-R"], "Opel": ["Corsa", "Astra", "Vectra", "Insignia", "Mokka", "Crossland", "Grandland", "Meriva", "Zafira"], "Peugeot": ["106", "107", "205", "206", "207", "208", "301", "306", "307", "308", "406", "407", "508", "2008", "3008", "5008", "Partner", "Rifter"], "Porsche": ["718 Boxster", "718 Cayman", "911 Carrera", "911 Turbo", "Panamera", "Macan", "Cayenne", "Taycan", "918 Spyder"], "Renault": ["Clio", "Megane", "Symbol", "Taliant", "Fluence", "Latitude", "Talisman", "Captur", "Kadjar", "Koleos", "Austral", "Espace"], "Rolls-Royce": ["Ghost", "Phantom", "Cullinan", "Wraith", "Dawn", "Spectre"], "Seat": ["Ibiza", "Leon", "Cordoba", "Toledo", "Arona", "Ateca", "Altea"], "Skoda": ["Fabia", "Scala", "Rapid", "Octavia", "Superb", "Kamiq", "Karoq", "Kodiaq"], "Subaru": ["Impreza", "WRX STI", "Legacy", "Forester", "Outback", "BRZ", "XV"], "Suzuki": ["Swift", "Baleno", "Vitara", "S-Cross", "Jimny", "SX4", "Alto"], "Tesla": ["Model S", "Model 3", "Model X", "Model Y", "Cybertruck", "Roadster"], "Togg": ["T10X", "T10F"], "Toyota": ["Corolla", "Corolla Cross", "Yaris", "Camry", "Avalon", "Prius", "Supra", "86", "C-HR", "RAV4", "Highlander", "Land Cruiser", "Hilux"], "Volkswagen": ["Polo", "Golf", "Jetta", "Passat", "Arteon", "Scirocco", "Beetle", "T-Cross", "T-Roc", "Tiguan", "Touareg", "Taigo", "Amarok"], "Volvo": ["S60", "S90", "V40", "V60", "V90", "XC40", "XC60", "XC90", "C30", "C70"] }
+        };
+
+        let selectedFiles = [];
+        let allAraclar = [];
+        const fileInput = document.getElementById('fileInput');
+        document.addEventListener('keydown', event => {
+            if (event.target instanceof HTMLInputElement && event.target.type === 'number' && ['ArrowUp', 'ArrowDown'].includes(event.key)) event.preventDefault();
+        });
+        document.addEventListener('wheel', event => {
+            if (event.target instanceof HTMLInputElement && event.target.type === 'number') event.preventDefault();
+        }, { passive: false });
+        const API_BASE_URL = parent.location.origin;
+        // Show the selected currency beside the vehicle rate.
+        const currencyLabel = currency => String(currency || 'TRY').toUpperCase() === 'TRY' ? 'TL' : String(currency).toUpperCase();
+        let feedbackAction = null;
+        // Display feedback without leaving the current panel.
+        function showAdminMessage(message, onConfirm = null) {
+            const overlay = document.getElementById('feedbackOverlay');
+            document.getElementById('feedbackMessage').textContent = message;
+            feedbackAction = onConfirm;
+            document.getElementById('feedbackCancel').hidden = true;
+            overlay.classList.add('visible');
+            document.getElementById('feedbackConfirm').focus();
+        }
+        // Ask for confirmation before the panel makes a permanent change.
+        function showAdminConfirm(message, onConfirm) {
+            document.getElementById('feedbackMessage').textContent = message;
+            feedbackAction = onConfirm;
+            document.getElementById('feedbackCancel').hidden = false;
+            document.getElementById('feedbackOverlay').classList.add('visible');
+            document.getElementById('feedbackConfirm').focus();
+        }
+        document.getElementById('feedbackConfirm').addEventListener('click', () => {
+            document.getElementById('feedbackOverlay').classList.remove('visible');
+            const action = feedbackAction;
+            feedbackAction = null;
+            document.getElementById('feedbackCancel').hidden = true;
+            if (action) action();
+        });
+        document.getElementById('feedbackCancel').addEventListener('click', () => {
+            document.getElementById('feedbackOverlay').classList.remove('visible');
+            feedbackAction = null;
+            document.getElementById('feedbackCancel').hidden = true;
+        });
+        // Make typed search terms and stored labels comparable.
+        const normalizeText = value => String(value ?? '').toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+
+        // Extract choices from the current fleet for the inventory filters.
+        function inventoryOptions(prefix, field) {
+            const ids = { city: `${prefix}Sehir`, district: `${prefix}Ilce`, brand: `${prefix}Marka`, model: `${prefix}Model`, year: `${prefix}Yil` };
+            const properties = { city: 'sehir', district: 'ilce', brand: 'marka', model: 'model', year: 'yil' };
+            const values = Object.fromEntries(Object.entries(ids).map(([key, id]) => [key, normalizeText(document.getElementById(id)?.value)]));
+            const matches = allAraclar.filter(car => Object.entries(properties).every(([key, property]) => key === field || !values[key] || normalizeText(car[property]).includes(values[key])));
+            return [...new Set(matches.map(car => car[properties[field]]).filter(Boolean))];
+        }
+
+        // Narrow the suggestions using the current field value.
+        function autocompleteOptions(id, list) {
+            const cityField = id === 'ilce' ? 'sehir' : id === 'kampanyaIlce' ? 'kampanyaSehir' : id === 'silKampanyaIlce' ? 'silKampanyaSehir' : id === 'silAracIlce' ? 'silAracSehir' : null;
+            if (cityField) {
+                const cityValue = normalizeText(document.getElementById(cityField).value);
+                const city = cityValue ? DATA.iller.find(item => normalizeText(item) === cityValue) : null;
+                const cityKey = city && Object.keys(DATA.ilceler).find(item => normalizeText(item) === normalizeText(city));
+                const districts = cityKey ? DATA.ilceler[cityKey] : Object.values(DATA.ilceler).flat();
+                return id === 'silAracIlce' ? [...new Set([...districts, ...inventoryOptions('silArac', 'district')])] : districts;
+            }
+            return typeof list === 'function' ? list() : list;
+        }
+
+        // Connect the input, suggestion list and selection callback.
+        function initAutocomplete(id, list, nextInputId) {
+            const input = document.getElementById(id);
+            if (!input) return;
+            const container = document.createElement('div');
+            container.className = 'suggestions';
+            input.parentElement.appendChild(container);
+
+            // Update the matching suggestions as the manager types.
+            input.addEventListener('input', () => {
+                const value = normalizeText(input.value);
+                container.innerHTML = '';
+                const matches = autocompleteOptions(id, list).filter(item => normalizeText(item).includes(value));
+                const suggestions = id.startsWith('silArac') ? matches : matches.slice(0, 20);
+                suggestions.forEach((item, index) => {
+                    const option = document.createElement('div');
+                    option.className = 'suggestion-item';
+                    option.textContent = item;
+                    if (index === 0) option.classList.add('active');
+                    option.addEventListener('mousedown', event => event.preventDefault());
+                    option.addEventListener('click', () => select(item));
+                    container.appendChild(option);
+                });
+                container.style.display = suggestions.length ? 'block' : 'none';
+                if (id.startsWith('silArac')) filterSilAraclar();
+            });
+
+            // Move through matches with the keyboard and accept the highlighted value.
+            input.addEventListener('keydown', event => {
+                if (event.isComposing || event.defaultPrevented) return;
+                if (container.style.display === 'block' && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
+                    event.preventDefault();
+                    const options = [...container.querySelectorAll('.suggestion-item')];
+                    if (!options.length) return;
+                    const current = options.findIndex(option => option.classList.contains('active'));
+                    const next = event.key === 'ArrowDown'
+                        ? (current + 1 + options.length) % options.length
+                        : (current - 1 + options.length) % options.length;
+                    options.forEach((option, index) => option.classList.toggle('active', index === next));
+                    options[next].scrollIntoView({ block: 'nearest' });
+                    return;
+                }
+                if (event.key === 'Enter' && container.style.display === 'block') {
+                    const active = container.querySelector('.active');
+                    if (active) { event.preventDefault(); select(active.textContent); }
+                }
+            });
+
+            // Close suggestion lists when a click falls outside the input area.
+            document.addEventListener('click', event => {
+                if (!input.parentElement.contains(event.target)) container.style.display = 'none';
+            });
+
+            // Copy the chosen suggestion into the field and update dependent controls.
+            function select(value) {
+                input.value = value;
+                container.style.display = 'none';
+                if (id === 'marka') updateModels(value);
+                if (id.startsWith('silArac')) filterSilAraclar();
+                if (nextInputId) document.getElementById(nextInputId)?.focus();
+            }
+        }
+
+        // Refresh model choices when the selected brand changes.
+        function updateModels() {
+            document.getElementById('model').value = '';
+        }
+
+        let isProcessingFiles = false;
+        const saveVehicleButton = document.querySelector('#aracForm button[type="submit"]');
+        // Prepare a selected image for the upload form.
+        async function prepareImage(file) {
+            const isHeic = /\.(heic|heif)$/i.test(file.name) || /image\/(heic|heif)/i.test(file.type);
+            if (!isHeic) return file;
+            if (typeof heic2any !== 'function') throw new Error('HEIC converter could not be loaded. Check your internet connection and try again.');
+            const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.92 });
+            const jpegBlob = Array.isArray(converted) ? converted[0] : converted;
+            const jpegName = file.name.replace(/\.(heic|heif)$/i, '.jpg');
+            return new File([jpegBlob], jpegName, { type: 'image/jpeg', lastModified: file.lastModified });
+        }
+
+        // Prepare the selected files before updating the upload preview.
+        fileInput.addEventListener('change', async event => {
+            const incoming = Array.from(event.target.files || []);
+            fileInput.value = '';
+            const slots = Math.max(0, 10 - selectedFiles.length);
+            if (incoming.length > slots) alert('En fazla 10 foto\u011fraf se\u00e7ebilirsiniz.');
+            if (!slots || !incoming.length) return;
+            isProcessingFiles = true;
+            fileInput.disabled = true;
+            saveVehicleButton.disabled = true;
+            saveVehicleButton.textContent = 'Foto\u011fraflar haz\u0131rlan\u0131yor...';
+            try {
+                const preparedFiles = await Promise.all(incoming.slice(0, slots).map(prepareImage));
+                selectedFiles = [...selectedFiles, ...preparedFiles];
+            } catch (error) {
+                alert(error.message || 'Foto\u011fraf okunamad\u0131. L\u00fctfen tekrar se\u00e7in.');
+            } finally {
+                isProcessingFiles = false;
+                fileInput.disabled = false;
+                saveVehicleButton.disabled = false;
+                saveVehicleButton.textContent = 'Araç Ekle';
+            }
+            renderPreviews();
+        });
+
+        // Rebuild the photo thumbnails in the order they will be uploaded.
+        function renderPreviews() {
+            const previewArea = document.getElementById('preview-area');
+            previewArea.innerHTML = '';
+            // Draw each thumbnail with a removal action tied to its position in the upload list.
+            selectedFiles.forEach((file, index) => {
+                const reader = new FileReader();
+                // Continue after the browser finishes loading the resource.
+                reader.onload = event => {
+                    const box = document.createElement('div');
+                    box.className = 'img-box';
+                    const image = document.createElement('img');
+                    image.src = event.target.result;
+                    const remove = document.createElement('div');
+                    remove.className = 'remove-btn';
+                    remove.textContent = 'X';
+                    remove.addEventListener('click', () => removeFile(index));
+                    box.append(image, remove);
+                    previewArea.appendChild(box);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Remove one selection and refresh its preview before upload.
+        function removeFile(index) {
+            selectedFiles.splice(index, 1);
+            renderPreviews();
+        }
+        // Normalize the plate as the manager types it.
+        document.getElementById('plaka').addEventListener('input', event => { event.currentTarget.value = event.currentTarget.value.toLocaleUpperCase('tr-TR'); });
+        const fuelTypeToggle = document.getElementById('fuelTypeToggle');
+        const fuelTypeOptions = document.getElementById('fuelTypeOptions');
+        const fuelTypeSelectedText = document.getElementById('fuelTypeSelectedText');
+        // Summarize the selected fuel types on the closed dropdown.
+        const updateFuelTypeLabel = () => {
+            const selected = [...fuelTypeOptions.querySelectorAll('input:checked')].map(input => input.parentElement.textContent.trim());
+            fuelTypeSelectedText.textContent = selected.length ? selected.join(', ') : 'Yak\u0131t tipini se\u00e7in';
+        };
+        fuelTypeOptions.querySelectorAll('input').forEach(input => input.addEventListener('change', updateFuelTypeLabel));
+        const transmissionToggle = document.getElementById('transmissionToggle');
+        const transmissionOptions = document.getElementById('transmissionOptions');
+        // Show the transmission choices and keep the toggle state in sync.
+        transmissionToggle.addEventListener('click', () => {
+            const expanded = transmissionToggle.getAttribute('aria-expanded') !== 'true';
+            transmissionToggle.setAttribute('aria-expanded', String(expanded));
+            transmissionOptions.hidden = !expanded;
+        });
+        transmissionOptions.querySelectorAll('input[type="radio"]').forEach(input => input.addEventListener('change', event => {
+            transmissionToggle.firstChild.textContent = `${event.currentTarget.parentElement.textContent.trim()} `;
+            transmissionToggle.setAttribute('aria-expanded', 'false');
+            transmissionOptions.hidden = true;
+        }));
+        // Let the manager select several fuel types from one menu.
+        fuelTypeToggle.addEventListener('click', () => {
+            const expanded = fuelTypeToggle.getAttribute('aria-expanded') !== 'true';
+            fuelTypeToggle.setAttribute('aria-expanded', String(expanded));
+            fuelTypeOptions.hidden = !expanded;
+        });
+        document.addEventListener('click', event => {
+            if (!event.target.closest('.fuel-type-picker')) { fuelTypeToggle.setAttribute('aria-expanded', 'false'); fuelTypeOptions.hidden = true; }
+        });
+        // Collect the vehicle details, map position and photos in a multipart request.
+        document.getElementById('aracForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            if (isProcessingFiles) { alert('Fotoğrafların hazırlanmasını bekleyin.'); return; }
+            if (!selectedFiles.length) { alert('Lütfen en az bir fotoğraf seçin.'); return; }
+            const formData = new FormData();
+            const vehicleFields = { sehir: 'sehir', ilce: 'ilce', acik_adres: 'acikAdres', latitude: 'latitude', longitude: 'longitude', marka: 'marka', model: 'model', fiyat: 'fiyat', aciklama: 'aciklama' };
+            Object.entries(vehicleFields).forEach(([key, id]) => formData.append(key, document.getElementById(id).value.trim()));
+            formData.append('yil', '');
+            formData.append('plaka', document.getElementById('plaka').value.trim().toLocaleUpperCase('tr-TR'));
+            formData.append('provizyon', document.getElementById('provizyon').value);
+            formData.append('yakit_turleri', JSON.stringify([...document.querySelectorAll('input[name="yakit_turleri"]:checked')].map(input => input.value)));
+            formData.append('vites_tipi', document.querySelector('input[name="vites_tipi"]:checked')?.value || '');
+            formData.append('minute_price', document.getElementById('fiyatDakikalik').value);
+            formData.append('km_dakikalik', document.getElementById('kmDakikalik').value);
+            formData.append('hourly_price', document.getElementById('fiyatSaatlik').value);
+            formData.append('weekly_price', document.getElementById('fiyatHaftalik').value);
+            formData.append('monthly_price', document.getElementById('fiyatAylik').value);
+            formData.append('km_saatlik', document.getElementById('kmSaatlik').value);
+            formData.append('km_gunluk', document.getElementById('kmGunluk').value);
+            formData.append('km_haftalik', document.getElementById('kmHaftalik').value);
+            formData.append('km_aylik', document.getElementById('kmAylik').value);
+            formData.append('birim', document.querySelector('select[name="birim"]').value);
+            formData.append('yuklenme_tarihi', new Date().toISOString().slice(0, 10));
+            selectedFiles.forEach(file => formData.append('fotograflar', file));
+            try {
+                // Send the new vehicle through the authenticated request helper so the panel keeps its session.
+                const response = await adminFetch(`${API_BASE_URL}/api/arac-ekle`, { method: 'POST', body: formData });
+                const savedCar = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error('Arac eklenemedi.');
+                const minuteValue = document.getElementById('fiyatDakikalik').value;
+                const minuteKmValue = document.getElementById('kmDakikalik').value;
+                if ((minuteValue && Number(savedCar.minute_price) !== Number(minuteValue)) || (minuteKmValue && Number(savedCar.km_dakikalik) !== Number(minuteKmValue))) {
+                    throw new Error('Arac kaydedildi ancak dakika fiyat/km degerleri dogrulanamadi. Ayni araci tekrar eklemeyin; sunucuyu guncelleyip yeniden baslatin.');
+                }
+                showAdminMessage('Arac basariyla eklendi.', () => parent.location.reload());
+            } catch (error) { showAdminMessage(error.message); }
+        });
+
+// Request the current vehicle inventory and rebuild the management list.
+async function loadAraclar() {
+            try {
+                const response = await adminFetch(`${API_BASE_URL}/api/admin/araclar`);
+                if (!response.ok) throw new Error('Araç listesi alınamadı.');
+                allAraclar = await response.json();
+                filterSilAraclar();
+            } catch (error) { console.error(error); }
+        }
+
+// Narrow the deletion list without removing any vehicle.
+function filterSilAraclar() {
+            const filters = ['Sehir','Ilce','Marka','Model'].map(key => normalizeText(document.getElementById(`silArac${key}`).value));
+            const select = document.getElementById('silAracSelect');
+            select.innerHTML = '<option value="">Filtreleyip araç seçin...</option>';
+            allAraclar.filter(car => [car.sehir,car.ilce,car.marka,car.model].every((value,index) => !filters[index] || normalizeText(value).includes(filters[index])))
+                .forEach(car => {
+                    const option = document.createElement('option');
+                    option.value = car.id;
+                    option.textContent = `${car.sehir || ''} ${car.ilce || ''} · ${car.marka} ${car.model} (${car.yil})`;
+                    select.appendChild(option);
+                });
+        }
+
+        // Confirm the selected vehicle before sending its permanent deletion request.
+        document.getElementById('aracSilForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const id = document.getElementById('silAracSelect').value;
+            if (!id) { showAdminMessage('Lütfen silinecek bir araç seçin.'); return; }
+            showAdminConfirm('Seçilen araç silinsin mi?', async () => {
+                try {
+                    // Remove the selected listing only after the manager has confirmed the action.
+                    const response = await adminFetch(`${API_BASE_URL}/api/arac-sil/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(result.hata || 'Araç silinemedi.');
+                    await loadAraclar();
+                    showAdminMessage('Araç başarıyla silindi.');
+                } catch (error) { showAdminMessage(error.message); }
+            });
+        });
+
+        // Combine inventory values and built-in choices without duplicates.
+        const inventoryUnion = (field) => () => [...new Set([...DATA.markalar, ...allAraclar.map(car => car.marka).filter(Boolean)])];
+        // Collect the cities available to the location controls.
+        const allCityOptions = () => [...new Set([...DATA.iller, ...allAraclar.map(car => car.sehir).filter(Boolean)])];
+        // Limit district suggestions to the current area.
+        const allDistrictOptions = () => [...new Set([...Object.values(DATA.ilceler).flat(), ...allAraclar.map(car => car.ilce).filter(Boolean)])];
+        // Look up the models for one brand.
+        const brandModels = brand => {
+            const key = Object.keys(DATA.modeller).find(item => normalizeText(item) === normalizeText(brand));
+            return key ? DATA.modeller[key] : [];
+        };
+        // Offer vehicle models that the campaign editor can target.
+        const campaignModelOptions = prefix => () => {
+            const brand = document.getElementById(`${prefix}Marka`).value;
+            const catalogue = brand ? brandModels(brand) : Object.values(DATA.modeller).flat();
+            return [...new Set([...catalogue, ...inventoryOptions(prefix, 'model')])];
+        };
+
+        initAutocomplete('sehir', DATA.iller, 'ilce');
+        initAutocomplete('ilce', () => allDistrictOptions(), 'marka');
+        initAutocomplete('marka', DATA.markalar, 'model');
+        initAutocomplete('model', () => brandModels(document.getElementById('marka').value));
+        initAutocomplete('silAracSehir', allCityOptions, 'silAracIlce');
+        initAutocomplete('silAracIlce', allDistrictOptions, 'silAracMarka');
+        initAutocomplete('silAracMarka', inventoryUnion('marka'), 'silAracModel');
+        initAutocomplete('silAracModel', campaignModelOptions('silArac'));
+        ['silAracSehir','silAracIlce','silAracMarka','silAracModel'].forEach(id => document.getElementById(id).addEventListener('input', filterSilAraclar));
+        // Initialize Leaflet for vehicle placement and keep the editor controls separate from the tiles.
+        const map = L.map('vehicle-map', { zoomControl: false, fadeAnimation: false, zoomAnimationThreshold: 2 }).setView([39.0, 35.0], 6);
+        const locate = L.control({position:'topright'});
+        const locateButton = document.createElement('button');
+        locateButton.type='button';
+        locateButton.className='locate-me';
+        locateButton.title='Konumumu bul';
+        locateButton.setAttribute('aria-label',locateButton.title);
+        locateButton.innerHTML='<svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4"/></svg>';
+        // Create the Leaflet control when it is attached to the map.
+        locate.onAdd=()=>{
+            L.DomEvent.disableClickPropagation(locateButton);
+            return locateButton;
+        };
+        locate.addTo(map);
+        L.control.zoom({position:'topright'}).addTo(map);
+        const locationStatus=document.getElementById('locationStatus');
+        let myPosition, accuracyCircle, statusTimer;
+        let statusLabels;
+        // Tell the manager whether the location lookup succeeded.
+        function locationMessage(tr,en) {
+            statusLabels = [tr,en];
+            clearTimeout(statusTimer);
+            locationStatus.textContent=mapText(tr,en);
+            statusTimer=setTimeout(()=>{locationStatus.textContent='';},5000);
+        }
+        // Request the browser location and move the map only if coordinates are available.
+        locateButton.addEventListener('click',()=>{
+            if (!window.isSecureContext || !navigator.geolocation) {
+                locationMessage('Konum için HTTPS veya localhost kullanın.','Location needs HTTPS or localhost.');
+                return;
+            }
+            closeSearch();
+            locateButton.disabled=true;
+            locateButton.setAttribute('aria-busy','true');
+            locationMessage('Konumunuz aranıyor…','Finding your location…');
+            // Complete the location lookup and restore the map controls.
+            function finish() {
+                locateButton.disabled=false;
+                locateButton.removeAttribute('aria-busy');
+            }
+            navigator.geolocation.getCurrentPosition(({coords})=>{
+                finish();
+                const point=L.latLng(coords.latitude,coords.longitude);
+                if (myPosition) map.removeLayer(myPosition);
+                if (accuracyCircle) map.removeLayer(accuracyCircle);
+                accuracyCircle=L.circle(point,{radius:coords.accuracy,stroke:false,fillColor:'#1877ed',fillOpacity:.12,interactive:false}).addTo(map);
+                myPosition=L.circleMarker(point,{radius:8,color:'#fff',weight:3,fillColor:'#1475f4',fillOpacity:1,interactive:false}).addTo(map);
+                map.setView(point,Math.min(18,Math.max(10,map.getBoundsZoom(accuracyCircle.getBounds()))));
+                locationMessage('Mavi nokta konumunuz. Aracı yerleştirmek için haritaya tıklayın.','Your location is blue. Click the map to place the vehicle.');
+            },err=>{
+                finish();
+                if (err.code===1) locationMessage('Tarayıcınızda konum izni kapalı.','Location permission is blocked in your browser.');
+                else locationMessage('Konum bulunamadı. Lütfen tekrar deneyin.','Location unavailable. Please try again.');
+            },{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+        });
+        const mapShell = document.getElementById('mapShell');
+        const mapBackdrop = document.getElementById('mapBackdrop');
+        // Switch the map layout and let Leaflet recalculate its visible area.
+        function setMapExpanded(expanded) {
+            mapShell.classList.toggle('map-modal-open', expanded);
+            mapBackdrop.classList.toggle('visible', expanded);
+            mapBackdrop.setAttribute('aria-hidden', String(!expanded));
+            document.body.style.overflow = expanded ? 'hidden' : '';
+            map.invalidateSize({animate:false});
+        }
+        // Expand the location picker and provide button, backdrop and keyboard ways to close it.
+        document.getElementById('expandMap').addEventListener('click', () => setMapExpanded(!mapShell.classList.contains('map-modal-open')));
+        document.getElementById('closeMap').addEventListener('click', () => setMapExpanded(false));
+        mapBackdrop.addEventListener('click', () => setMapExpanded(false));
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') setMapExpanded(false); });
+        // Match the basemap used by the JetRent mobile app and fleet map.
+        const panelLanguage = () => document.documentElement.lang === 'en' ? 'en' : 'tr';
+        // Select the map caption for the current language.
+        const mapText = (tr, en) => panelLanguage() === 'en' ? en : tr;
+        // Include the selected language in the map tile address.
+        const tileUrl = () => API_BASE_URL + '/api/map-tiles/clear-coast-v1/{z}/{x}/{y}.png?lang=' + panelLanguage() + '&rev=17&detail=places';
+        // Use one coarse tile behind up to 16 detail tiles while zooming or resizing.
+        const preview = L.tileLayer(tileUrl(), {
+            tileSize:1024, zoomOffset:-2, minZoom:5, maxZoom:20, zIndex:1,
+            keepBuffer:1, updateWhenIdle:true
+        });
+        const tiles = L.tileLayer(tileUrl(), {
+            minZoom:3, maxZoom:20, zIndex:2, keepBuffer:5, updateWhenIdle:false, updateInterval:100,
+            attribution: '<a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'
+        });
+        map.attributionControl.setPrefix(false);
+        const retryMap = document.getElementById('mapRetry');
+        tiles.on('loading', () => { retryMap.hidden = true; });
+        // Detect tile failures and offer the manager a way to retry.
+        tiles.on('tileerror', ({tile}) => {
+            if (tile.dataset.retried) { retryMap.hidden = false; return; }
+            tile.dataset.retried = '1';
+            const url = tile.src;
+            setTimeout(() => {
+                if (tile.isConnected && !tile.naturalWidth) tile.src = url;
+            }, 450);
+        });
+        retryMap.addEventListener('click', () => {
+            retryMap.hidden = true;
+            tiles.redraw();
+        });
+        tiles.addTo(map);
+        preview.addTo(map);
+        const locationPin = L.divIcon({
+            className: 'custom-location-pin',
+            html: '<svg width="36" height="44" viewBox="0 0 36 44" aria-hidden="true"><path d="M18 42C14 37 2 26 2 18a16 16 0 1 1 32 0c0 8-12 19-16 24Z" fill="#1565dc" stroke="white" stroke-width="2.5"/><circle cx="18" cy="18" r="7" fill="white"/><circle cx="18" cy="18" r="4" fill="#05b8ad"/></svg>',
+            iconSize: [36,44], iconAnchor: [18,42]
+        });
+        let marker = null;
+        let geocodeRequest = 0;
+        const addressInput = document.getElementById('acikAdres');
+        const closeSearch = setupVehicleSearch(map, selectPlace, () => {
+            geocodeRequest++;
+            addressFormatter = null;
+            document.getElementById('latitude').value = '';
+            document.getElementById('longitude').value = '';
+            if (marker) { map.removeLayer(marker); marker = null; }
+        }, panelLanguage);
+        // Refresh the display in place, keeping the selected coordinates and manual edits.
+        let displayedAddress, addressFormatter;
+        // Display the location associated with the current map marker.
+        function showMapAddress(formatter) {
+            addressFormatter = formatter;
+            displayedAddress = formatter(panelLanguage());
+            addressInput.value = displayedAddress;
+        }
+        // Refresh both tile layers and location labels without moving the marker.
+        function syncMapLanguage() {
+            const url = tileUrl();
+            preview.setUrl(url);
+            tiles.setUrl(url);
+            retryMap.textContent = mapText('Harita yüklenemedi · Tekrar dene','Map unavailable · Retry');
+            document.getElementById('placeResults').setAttribute('aria-label',mapText('Konum sonuçları','Location results'));
+            map.getContainer().setAttribute('aria-label',mapText('Araç konum haritası','Vehicle location map'));
+            const labels = [
+                [locateButton, 'Konumumu bul', 'Find my location'],
+                [map.getContainer().querySelector('.leaflet-control-zoom-in'), 'Yakınlaştır', 'Zoom in'],
+                [map.getContainer().querySelector('.leaflet-control-zoom-out'), 'Uzaklaştır', 'Zoom out'],
+            ];
+            for (const [button,tr,en] of labels) {
+                if (!button) continue;
+                button.title = mapText(tr,en);
+                button.setAttribute('aria-label',button.title);
+            }
+            if (statusLabels && locationStatus.textContent) locationStatus.textContent = mapText(...statusLabels);
+            if (marker) marker.getElement()?.setAttribute('alt',mapText('Araç konumu','Vehicle location'));
+            if (addressFormatter && addressInput.value === displayedAddress) showMapAddress(addressFormatter);
+            closeSearch.onLanguageChange();
+        }
+        new MutationObserver(syncMapLanguage).observe(document.documentElement, {attributes:true,attributeFilter:['lang']});
+        syncMapLanguage();
+        // Save the clicked coordinates as the vehicle location and refresh the address display.
+        map.on('click', event => {
+            closeSearch();
+            void selectPlace(event.latlng);
+        });
+        // Move the vehicle marker to the selected search result.
+        async function selectPlace({lat, lng}, selected) {
+            document.getElementById('latitude').value = lat.toFixed(7);
+            document.getElementById('longitude').value = lng.toFixed(7);
+            showMapAddress(lang => lang === 'en' ? 'Looking up address…' : 'Adres aranıyor…');
+            if (marker) marker.setLatLng([lat,lng]);
+            else marker = L.marker([lat,lng], { icon: locationPin }).addTo(map);
+            marker.getElement()?.setAttribute('alt',mapText('Araç konumu','Vehicle location'));
+            const requestId = ++geocodeRequest;
+            try {
+                let result = selected;
+                if (!result) {
+                    // Ask the address service for the place at the chosen coordinates.
+                    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&addressdetails=1&namedetails=1&zoom=18`, { headers: { 'Accept-Language': panelLanguage() }, credentials:'omit', referrerPolicy:'no-referrer' });
+                    if (!response.ok) throw new Error('Address lookup failed');
+                    result = await response.json();
+                }
+                if (requestId !== geocodeRequest) return;
+                const address = result.address || {};
+                // Prepare address fragments for a case-insensitive comparison.
+                const normalizeAddressPart = value => normalizeText(value);
+                const cityCandidates = [address.city, address.town, address.municipality, address.village, address.city_district, address.county, address.state, address.province].filter(Boolean);
+                const matchedCity = cityCandidates.find(candidate => DATA.iller.some(city => normalizeAddressPart(city) === normalizeAddressPart(candidate)));
+                const city = matchedCity || cityCandidates[0] || address.country || '';
+                const cityKey = Object.keys(DATA.ilceler).find(name => normalizeAddressPart(name) === normalizeAddressPart(city));
+                const knownDistricts = cityKey ? DATA.ilceler[cityKey] : [];
+                const labelParts = String(result.display_name || '').split(',').map(normalizeAddressPart);
+                // Check whether the district already appears in the address.
+                const isDistrictMentioned = name => {
+                    const normalizedName = normalizeAddressPart(name);
+                    return labelParts.some(part => part === normalizedName || part.endsWith(` ${normalizedName}`));
+                };
+                const districtFromLabel = knownDistricts.find(isDistrictMentioned);
+                const addressDistrict = [address.city_district, address.district, address.county, address.town, address.municipality, address.state, address.province]
+                    .filter(candidate => candidate && normalizeAddressPart(candidate) !== normalizeAddressPart(city) && normalizeAddressPart(candidate) !== normalizeAddressPart(address.country))
+                    .map(candidate => ({
+                        candidate,
+                        known: knownDistricts.find(name => normalizeAddressPart(name) === normalizeAddressPart(candidate)
+                            || normalizeAddressPart(candidate).endsWith(` ${normalizeAddressPart(name)}`))
+                    }))
+                    .find(item => !knownDistricts.length || item.known);
+                const district = districtFromLabel || addressDistrict?.known || (selected && address.county) || (!knownDistricts.length ? addressDistrict?.candidate : '') || '';
+                const road = address.road || address.pedestrian || address.footway;
+                const number = address.house_number;
+                const locality = address.neighbourhood || address.suburb || address.quarter || address.village || address.hamlet || address.locality;
+                const postalAdmin = [address.postcode, district, city].filter(Boolean).join(' ');
+                const type = result.type || result.addresstype;
+                const namedPlace = result.name && normalizeAddressPart(result.name) !== normalizeAddressPart(road);
+                // Combine location fields without repeating the same district.
+                const formatAddress = lang => {
+                    const en = lang === 'en';
+                    const place = namedPlace ? facilityLabel({ ...result.namedetails, name:result.name, class:type }, lang) : '';
+                    const streetName = road && facilityLabel({name:road,class:'road'}, lang);
+                    const street = streetName && number
+                        ? (en ? number + ' ' + streetName : streetName + ' No:' + number) : streetName;
+                    const country = address.country_code?.toLowerCase() === 'tr'
+                        ? (en ? 'Turkey' : 'Türkiye') : address.country;
+                    const neighbourhood = locality && facilityLabel({name:locality, class:'place'}, lang);
+                    const parts = [place, street, neighbourhood, postalAdmin, country].filter(Boolean);
+                    return parts.filter((part, index) => parts.findIndex(other =>
+                        normalizeAddressPart(other) === normalizeAddressPart(part)) === index).join(', ')
+                        || (en ? 'Address not found' : 'Adres bulunamadı');
+                };
+                showMapAddress(formatAddress);
+                document.getElementById('sehir').value = city;
+                document.getElementById('ilce').value = district;
+            } catch (error) {
+                console.warn('Reverse geocoding failed', error);
+                if (requestId === geocodeRequest) showMapAddress(lang => lang === 'en' ? 'Address not found' : 'Adres bulunamadı');
+            }
+        }
+        const mapSizeObserver = new ResizeObserver(() => map.invalidateSize({animate:false}));
+        mapSizeObserver.observe(map.getContainer());
+        loadAraclar();
+    </script>
+</body>
+
+</html>

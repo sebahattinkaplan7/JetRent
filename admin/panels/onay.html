@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Jet Rent - Admin Onay Paneli</title>
+    <style>
+        /* Set the basic page dimensions and inherited styles before component rules apply. */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+
+        .dashboard-container {
+            display: flex;
+            gap: 20px;
+            max-width: 1400px;
+            margin: auto;
+        }
+
+        .column {
+            flex: 1;
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .column h2 {
+            margin-top: 0;
+            font-size: 1.2em;
+            color: #444;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+
+        .dashboard-container .column:first-child h2 { background: #e8f1ff; color: #2457a6; border-radius: 8px; padding: 10px; }
+        .dashboard-container .column:last-child h2 { background: #e8f5ee; color: #24704a; border-radius: 8px; padding: 10px; }
+        .pickup-row, .pickup-history { background: #f0f5ff; }
+        .return-row, .return-history { background: #eff8f2; }
+        .btn-delete-history { border: 0; border-radius: 6px; background: #fff0f0; color: #bd2838; padding: 6px 9px; cursor: pointer; font-size: 16px; }
+        .btn-delete-history:hover { background: #ffdfe2; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        th {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .btn-action {
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            margin-right: 5px;
+        }
+
+        .btn-onay {
+            background-color: #007AFF; /* Use the blue check mark to approve the request. */
+        }
+
+        .btn-onay:hover {
+            background-color: #0068d8;
+        }
+
+        .btn-ret {
+            background-color: #dc3545; /* Use the red cross to reject the request. */
+        }
+
+        /* Reinforce the reject action when the pointer moves over it. */
+        .btn-ret:hover {
+            background-color: #c82333;
+        }
+
+        .status-msg {
+            text-align: center;
+            color: #777;
+            padding: 20px;
+        }
+
+        .history-result-icon {
+            display: inline-flex;
+            width: 21px;
+            height: 21px;
+            margin-right: 7px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            vertical-align: middle;
+        }
+        .history-approved { background: #28a745; }
+        .history-rejected { background: #dc3545; }
+
+        .return-condition {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #d7dce3;
+            border-radius: 5px;
+            background: white;
+        }
+
+        /* Separate feedback and confirmation controls from the content behind them. */
+        .admin-dialog-overlay { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: rgba(20, 31, 48, .48); }
+        .admin-dialog-overlay[hidden] { display: none; }
+        .admin-dialog { width: min(100%, 420px); padding: 24px; border: 1px solid #dbe3ef; border-radius: 18px; background: #fff; box-shadow: 0 22px 70px rgba(16, 32, 56, .25); text-align: center; }
+        .admin-dialog-message { margin: 0 0 20px; color: #26364f; font-size: 16px; line-height: 1.5; }
+        .admin-dialog-actions { display: flex; justify-content: center; gap: 10px; }
+        .admin-dialog-actions button { min-width: 110px; padding: 10px 16px; border: 0; border-radius: 9px; color: #fff; background: #315da9; font-weight: 700; cursor: pointer; }
+        .admin-dialog-actions .admin-dialog-cancel { background: #758196; }
+        .admin-dialog-actions .admin-dialog-confirm.danger { background: #c73545; }
+
+        body { margin: 0; padding: clamp(12px, 3vw, 36px); background: #f3f7fd; color: #182940; }
+        h1 { margin: 0; color: #182940; font-size: clamp(23px, 3vw, 32px); text-align: left; }
+        .approval-head { max-width: 1400px; margin: 0 auto 18px; }
+        .approval-head p { color: #526681; margin: 6px 0 18px; font-size: 14px; }
+        .approval-nav { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 16px; }
+        .approval-nav button {
+            display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: space-between;
+            padding: 14px; background: white; color: #354b68; cursor: pointer;
+            border: 1px solid #dae4f3; border-radius: 15px; font: 650 14px 'Segoe UI',sans-serif;
+        }
+        /* Group booking details with their status and the actions available at this stage. */
+        .approval-nav b { min-width: 24px; background: #ecf3fc; color: #225fae; border-radius: 9px; padding: 5px; }
+        .approval-nav button[aria-pressed="true"] { background: #245fc5; color: white; border-color: #245fc5; }
+        .approval-nav button[aria-pressed="true"] b { background: #ffffff26; color: white; }
+        [data-queue][hidden] { display: none !important; }
+        .dashboard-container { display: block; }
+        [data-queue] { box-sizing: border-box; max-width: 1400px; margin: auto; padding: 18px; overflow: auto; background: white; border: 1px solid #dbe4f1; border-radius: 18px; box-shadow: 0 6px 24px #19375509; }
+        body [data-queue] h2, .dashboard-container [data-queue].column h2 { margin: 0; border: 0; padding: 0; text-align: left; font-size: 19px; color: #203855; background: transparent; }
+        [data-queue] th { background: #eff5fe; color: #445b76; font-size: 13px; }
+        [data-queue] td { border-color: #e8eef7; font-size: 14px; }
+        [data-queue] tr { background: white; }
+        [data-queue] tbody tr:hover { background: #f7faff; }
+        [data-queue] .status-msg { padding: 36px 8px; color: #566a84; }
+        .rental-key {white-space:nowrap;font-weight:700;color:#2056a5}
+        .rental-key small {display:block;margin-top:4px;font-weight:500}
+        [data-mode=dark] .rental-key {color:#98c5ff}
+        [data-queue] table {margin-top:20px}
+        [data-queue] th, [data-queue] td {padding:14px 10px;line-height:1.45}
+        /* Keep search inputs and matching suggestions close together. */
+        [data-queue] .column-search th {padding:13px 10px;border-bottom:0}
+        [data-queue] .column-search svg {flex:none}
+        [data-queue] thead tr:last-child th {padding-top:10px}
+        [data-queue] thead tr:last-child th + th {border-left:1px solid #d8e4f4}
+        [data-queue] td + td {border-left:1px solid #edf2f9}
+        .reference-tools {display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+        .reference-tools[hidden]{display:none}
+        .reference-tools button {padding:9px 14px;background:#245fc5;color:white;border:0;border-radius:9px;cursor:pointer;font:600 14px "Segoe UI",sans-serif}
+        .reference-tools output {flex:1 1 240px;font-size:14px;overflow-wrap:anywhere}
+        @media(max-width:820px){.approval-nav{gap:12px}}
+        .column-search label {display:flex;align-items:center;gap:7px;border:1px solid #ccdaed;border-radius:9px;background:white;padding:0 9px;color:#42648c}
+        /* Indicate when the manager is typing a column filter. */
+        .column-search label:focus-within {outline:2px solid #4584df}
+        .column-search input {box-sizing:border-box;min-width:60px;width:100%;height:36px;padding:0;margin:0;border:none;outline:none;background:transparent;color:inherit;font-size:13px}
+        .column-search th:nth-child(-n+2) input {min-width:94px}
+        [data-mode=dark] .column-search label {background:#122238;color:#c9defb;border-color:#405977}
+        [data-queue] tr[hidden] {display:none!important}
+        #approval-error { color: #ab364b; }
+        @media (max-width: 820px) {
+            .approval-nav { grid-template-columns: repeat(2,minmax(0,1fr)); }
+            .approval-nav button { padding: 10px; }
+            .approval-nav button:last-child { grid-column: 1/-1; }
+            [data-queue] { padding: 12px; }
+        }
+    </style>
+<script src="./js/admin-session.js?v=4"></script>
+<link rel="stylesheet" href="/css/panel-preferences.css?v=1">
+<script src="/js/panel-preferences.js?v=4"></script>
+</head>
+
+<body>
+    <!-- Ask for confirmation before sending an approval or rejection. -->
+    <div id="adminDialogOverlay" class="admin-dialog-overlay" hidden>
+        <section class="admin-dialog" role="alertdialog" aria-modal="true" aria-labelledby="adminDialogMessage">
+            <p id="adminDialogMessage" class="admin-dialog-message"></p>
+            <div class="admin-dialog-actions">
+                <button id="adminDialogCancel" class="admin-dialog-cancel" type="button">Vazgeç</button>
+                <button id="adminDialogConfirm" class="admin-dialog-confirm" type="button">Tamam</button>
+            </div>
+        </section>
+    </div>
+    <!-- Keep the queue controls above the tables so the manager can switch tasks. -->
+    <header class="approval-head">
+        <h1>JetRent · Kiralama takibi</h1>
+        <p>Alış, iade ve iptal sekmelerinde karar bekleyen talepler yer alır.</p>
+        <!-- Choose the request category whose records should be displayed. -->
+        <nav class="approval-nav" aria-label="Kiralama kayıtları">
+            <button type="button" data-show="pickup" aria-pressed="true">Alış <b>–</b></button>
+            <button type="button" data-show="return" aria-pressed="false">İade <b>–</b></button>
+            <button type="button" data-show="cancel" aria-pressed="false">İptal <b>–</b></button>
+            <button type="button" data-show="ongoing" aria-pressed="false">Kiralamalar <b>–</b></button>
+            <button type="button" data-show="history" aria-pressed="false">Geçmiş <b>–</b></button>
+        </nav>
+        <p id="approval-error" role="status" hidden>Listeler güncellenemedi. Bağlantı sağlandığında otomatik yenilenecek.</p>
+    </header>
+
+    <div class="dashboard-container">
+        
+        <!-- Review pickup requests in the left column before releasing a vehicle. -->
+        <div class="column" data-queue="pickup">
+            <h2>Alış onayı bekleyenler</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Müşteri / Customer</th>
+                        <th>Araç / Car</th>
+                        <th>Süre / Days</th>
+                        <th>İşlem / Action</th>
+                        <th>Ödeme / Payment</th>
+                    </tr>
+                </thead>
+                <tbody id="kiralama-onay-listesi">
+                    <!-- The approval request fills this area after the API responds. -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Show return requests separately from pickups. -->
+        <div class="column" data-queue="return" hidden>
+            <h2>İade onayı bekleyenler</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Müşteri / Customer</th>
+                        <th>Araç / Car</th>
+                        <th>İade notu / Return note</th>
+                        <th>İşlem / Action</th>
+                        <th>Status / Durum</th>
+                    </tr>
+                </thead>
+                <tbody id="iade-onay-listesi">
+                    <!-- The approval request fills this area after the API responds. -->
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+    <!-- Keep upcoming and active rentals separate from requests that need a decision. -->
+    <section data-queue="ongoing" hidden>
+        <h2>Yaklaşan ve devam eden kiralamalar</h2>
+        <div style="overflow:auto"><table><thead><tr><th>M&#252;&#351;teri</th><th>Ara&#231;</th><th>Kiralama s&#252;resi</th><th>Kullan&#305;lan s&#252;re</th><th>Kalan s&#252;re</th><th>A&#351;an s&#252;re</th><th>Durum</th></tr></thead><tbody id="devam-eden-kiralamalar"></tbody></table></div>
+    </section>
+    <!-- Present pending cancellations for manager review. -->
+    <section data-queue="cancel" hidden>
+        <h2>İptal onayı bekleyenler</h2>
+        <div style="overflow:auto"><table><thead><tr><th>M&#252;&#351;teri</th><th>Ara&#231;</th><th>S&#252;re</th><th>&#304;&#351;lem</th><th>Durum</th></tr></thead><tbody id="kiralama-iptal-listesi"></tbody></table></div>
+    </section>
+    <!-- Show recent actions and their rental references in the history table. -->
+    <section data-queue="history" hidden>
+        <h2>İşlem geçmişi · Son 300 kayıt</h2>
+        <div style="overflow:auto"><table><thead><tr><th>M&#252;&#351;teri</th><th>Ara&#231;</th><th>&#304;&#351;lem</th><th>Kiralama s&#252;resi</th><th>Kullan&#305;lan s&#252;re</th><th>Durum</th><th>Tarih</th><th>Sil</th></tr></thead><tbody id="islem-gecmisi"></tbody></table></div>
+    </section>
+
+    <script>
+        // Protect generated table cells from HTML in record values.
+        const safe = (value) => String(value ?? '-').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+        const returnConditions = Object.create(null);
+        const conditionNames = { saglam: 'Sağlam', yari_hasarlı: 'Yarı hasarlı', yari_hasarli: 'Yarı hasarlı', pert: 'Pert' };
+        // Convert a return condition code into a readable label.
+        function returnConditionName(value) { return conditionNames[String(value || '').toLocaleLowerCase('tr-TR')] || 'Belirtilmedi'; }
+
+        // Combine the make and model for the approval queue.
+        const carName = (item) => `${item.marka || ''} ${item.model || ''}`.trim() || '-';
+        // Convert the booked time into a readable duration.
+        function durationLabel(startValue, endValue) {
+            const start = new Date(startValue || '').getTime(), end = new Date(endValue || '').getTime();
+            if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return '-';
+            let minutes = Math.floor((end - start) / 60000);
+            const weeks = Math.floor(minutes / 10080); minutes %= 10080;
+            const days = Math.floor(minutes / 1440); minutes %= 1440;
+            const hours = Math.floor(minutes / 60); minutes %= 60;
+            return [[weeks, 'hafta'], [days, 'g\u00fcn'], [hours, 'saat'], [minutes, 'dk']].filter(([n]) => n > 0).map(([n, unit]) => `${n} ${unit}`).join(' ') || '0 dk';
+        }
+        // Show how much rental time has already passed.
+        function usedDurationLabel(startValue, untilValue = Date.now()) {
+            const start = new Date(startValue || '').getTime();
+            const until = new Date(untilValue || Date.now()).getTime();
+            if (!Number.isFinite(start) || !Number.isFinite(until)) return '-';
+            if (until <= start) return '0 dk';
+            return durationLabel(start, until);
+        }
+        // Show the time left before the expected return.
+        function remainingLabel(endValue) {
+            const end = new Date(endValue || '').getTime();
+            if (!Number.isFinite(end)) return '-';
+            let minutes = Math.max(0, Math.floor((end - Date.now()) / 60000));
+            const weeks = Math.floor(minutes / 10080); minutes %= 10080;
+            const days = Math.floor(minutes / 1440); minutes %= 1440;
+            const hours = Math.floor(minutes / 60); minutes %= 60;
+            return [[weeks, 'hafta'], [days, 'g\u00fcn'], [hours, 'saat'], [minutes, 'dk']].filter(([n]) => n > 0).map(([n, unit]) => `${n} ${unit}`).join(' ') || 'S\u00fcre doldu';
+        }
+
+        // Describe the delay when the planned return time has passed.
+        function overtimeLabel(endValue, until = Date.now()) {
+            const end = new Date(endValue || '').getTime();
+            if (!Number.isFinite(end) || until <= end) return '-';
+            const minutes = Math.floor((until - end) / 60000);
+            return `${Math.floor(minutes / 60)} saat ${minutes % 60} dakika`;
+        }
+
+        // Fetch approval data and fill the tables with current server values.
+        function addReferenceSearch(section, input) {
+            const tools = document.createElement('div');
+            tools.className = 'reference-tools';
+            tools.hidden = true;
+            const button = document.createElement('button');
+            button.type = 'button';
+            const result = document.createElement('output');
+            result.setAttribute('aria-live','polite');
+            tools.append(button,result);
+            section.querySelector('h2').after(tools);
+            // Refresh the approval captions for the active panel language.
+            const translate = () => {
+                button.textContent = document.documentElement.lang === 'en' ? 'Search all rentals' : 'Tüm kiralamalarda ara';
+            };
+            let version = 0;
+            input.addEventListener('input', () => {
+                version++;
+                result.textContent = '';
+                tools.hidden = !/^JR-[0-9]{6,19}$/i.test(input.value.trim());
+            });
+            input.addEventListener('keydown', event => {
+                if (event.key === 'Enter' && !tools.hidden) {
+                    event.preventDefault();
+                    button.click();
+                }
+            });
+            // Submit the reference lookup and show the matching rental details.
+            button.addEventListener('click', async () => {
+                const request = ++version;
+                const ref = input.value.trim().toUpperCase();
+                const en = document.documentElement.lang === 'en';
+                result.textContent = en ? 'Searching…' : 'Aranıyor…';
+                const text = await searchReference(ref,en);
+                if (request === version) result.textContent = text;
+            });
+            return translate;
+        }
+        // Find a rental by reference even when it falls outside the recent list.
+        async function searchReference(ref,en) {
+            try {
+                const response = await adminFetch('/api/onaylar?reference='+encodeURIComponent(ref),{cache:'no-store'});
+                const row = await response.json();
+                const labels = en ? {active:'Active',completed:'Completed',cancelled:'Cancelled',cancel_requested:'Cancellation requested',pickup_requested:'Pickup requested',return_requested:'Return requested',failed:'Failed',pending_pickup:'Pending pickup',pickup_denied:'Pickup denied',pickup_rejected:'Pickup rejected',expired:'Expired'} : {active:'Aktif',completed:'Tamamlandı',cancelled:'İptal edildi',cancel_requested:'İptal talebi',
+                    pickup_requested:'Alış talebi',return_requested:'İade talebi',failed:'Başarısız',pending_pickup:'Alış bekliyor',
+                    pickup_denied:'Alış reddedildi',pickup_rejected:'Alış reddedildi',expired:'Süresi doldu'};
+                return response.ok
+                    ? [row.rentalReference,carName(row),row.musteri_adi,labels[row.status] || row.status,
+                       row.pickup_at && new Date(row.pickup_at).toLocaleString('tr-TR'),
+                       row.return_at && new Date(row.return_at).toLocaleString('tr-TR')].filter(Boolean).join(' · ')
+                    : row.hata || 'Arama tamamlanamadı.';
+            } catch { return en ? 'Search failed.' : 'Arama tamamlanamadı.'; }
+        }
+        // Format the customer fields as cells in the approval table.
+        function customerCells(item,id) {
+            return '<td class="rental-key" data-id="'+safe(id)+'"><span>#'+safe(id)+'</span><small>'+safe(item.rentalReference || '')+'</small></td><td>'+safe(item.musteri_adi?.trim() || item.kullanici_email)+'</td>';
+        }
+        // Group vehicle details in one table cell.
+        function vehicleCell(item) { return safe(carName(item)); }
+        let approvalTableRequest = null;
+        let approvalTableVersion = 0;
+        // Fetch pending requests and separate pickups from returns.
+        function verileriGetir() {
+            if (approvalTableRequest) return approvalTableRequest;
+            const version = approvalTableVersion;
+            approvalTableRequest = loadApprovalTables(version).finally(() => {
+                approvalTableRequest = null;
+                if (version !== approvalTableVersion) void verileriGetir();
+            });
+            return approvalTableRequest;
+        }
+
+        const queueButtons = document.querySelectorAll('[data-show]');
+        const queues = document.querySelectorAll('[data-queue]');
+        // Switch between approval queues without mixing their records.
+        queueButtons.forEach(button => button.addEventListener('click', () => {
+            queueButtons.forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
+            queues.forEach(panel => { panel.hidden = panel.dataset.queue !== button.dataset.show; });
+        }));
+        const approvalError = document.getElementById('approval-error');
+        // Explain when a late return affects the next pickup.
+        function handoverWarning(item) {
+            const en = document.documentElement.lang === 'en';
+            if (item.pickupAtRisk) return en ? 'Previous return pending. Contact the customer and check alternatives.' : 'Önceki iade bekleniyor. Müşteriye ulaşın ve alternatif araç kontrol edin.';
+            const due = Date.parse(item.return_at || item.rental_end_at);
+            const late = due <= Date.now();
+            const warning = item.delayReported ? (en ? 'Driver reported delay' : 'Sürücü gecikme bildirdi')
+                : late ? (en ? 'Return not confirmed' : 'İade onaylanmadı') : '';
+            if (!item.nextPickupAt || (!warning && due - Date.now() > 3600000)) return warning;
+            // Convert the next pickup time to the selected time zone.
+            const display = (timeZone) => new Date(item.nextPickupAt).toLocaleString(en ? 'en-GB' : 'tr-TR', {
+                dateStyle:'short', timeStyle:'short', timeZone
+            });
+            let time;
+            try { time = display(item.time_zone || 'Europe/Istanbul'); } catch { time = display('UTC') + ' UTC'; }
+            return [warning, (en ? 'Next pickup: ' : 'Sonraki alış: ') + time].filter(Boolean).join(' · ');
+        }
+        // Show which handover step the request has reached.
+        function handoverLabel(item) {
+            const warning = handoverWarning(item);
+            return warning ? `<br><strong role="status">${safe(warning)}</strong>` : '';
+        }
+        // Distinguish an active booking from requests still waiting for approval.
+        function ongoingLabel(item) {
+            if (item.status === 'return_requested') return 'İade onayı bekleniyor';
+            if (item.status === 'pickup_requested') return 'Alış onayı bekleniyor';
+            if (item.pickup_rejected_at) return 'Alış onaylanmadı';
+            if (item.return_rejected_at) return 'İade reddedildi';
+            return Date.parse(item.pickup_at) > Date.now() ? 'Rezervasyon onaylandı' : 'Aktif kiralama';
+        }
+        // Make the search term comparable with the table text.
+        const normalizeSearch = text => text.trim().replace(/[İIı]/g,'i').toLowerCase();
+        const filters = new Map();
+        let historyDelay;
+        for (const section of queues) {
+            const table = section.querySelector('table');
+            const headings = table.tHead.rows[0];
+            const idTitle = document.createElement('th');
+            headings.prepend(idTitle);
+            const bar = table.tHead.insertRow(0);
+            bar.className = 'column-search';
+            const body = table.tBodies[0];
+            const fields = [];
+            // Apply the current search to the visible approval rows.
+            const apply = () => {
+                const rows = Array.from(body.rows).filter(row => row.querySelector('.rental-key'));
+                const terms = fields.map(input => normalizeSearch(input.value));
+                let matches = 0;
+                for (const row of rows) {
+                    const key = row.cells[0];
+                    row.hidden = !terms.every((term,i) => {
+                        if (!term) return true;
+                        if (i === 0) return key.dataset.id === term.replace(/^#/,'') ||
+                            normalizeSearch(key.querySelector('small').textContent) === term;
+                        return normalizeSearch(row.cells[i].textContent).includes(term);
+                    });
+                    if (!row.hidden) matches++;
+                }
+                body.querySelector('.no-match')?.remove();
+                if (rows.length && !matches) {
+                    const row = body.insertRow();
+                    row.className='no-match';
+                    const cell=row.insertCell();
+                    cell.className='status-msg';
+                    cell.colSpan=headings.cells.length;
+                    cell.textContent=document.documentElement.lang==='en'?'No matches.':'Eşleşen kayıt yok.';
+                }
+            };
+            for (const i of Array.from(headings.cells).keys()) {
+                const th=document.createElement('th');
+                bar.append(th);
+                if ((section.dataset.queue==='history' && i===8) || (['pickup','return','cancel'].includes(section.dataset.queue) && i===4) || (section.dataset.queue==='return' && i===3)) continue;
+                const label=document.createElement('label');
+                label.innerHTML='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
+                const input=document.createElement('input');
+                input.type='search';
+                input.maxLength=i===0?32:120;
+                fields[i]=input;
+                label.append(input);
+                th.append(label);
+                // Reapply the table search as the manager edits its text.
+                input.addEventListener('input',()=>{
+                    apply();
+                    if(section.dataset.queue==='history' && i<2) {
+                        clearTimeout(historyDelay);
+                        historyDelay=setTimeout(()=>{ approvalTableVersion++; void verileriGetir(); },300);
+                    }
+                });
+            }
+            const translateSearch = addReferenceSearch(section,fields[0]);
+            // Refresh the approval captions for the active panel language.
+            const translate = () => {
+                translateSearch();
+                const en=document.documentElement.lang==='en';
+                idTitle.textContent=en?'Rental ID':'Kiralama ID';
+                fields.forEach((field,i)=>{
+                    field.placeholder=i===0?'ID / JR-…':i===1?(en?'Name':'Ad soyad'):(en?'Search':'Ara');
+                    field.setAttribute('aria-label',headings.cells[i].textContent+(en?' search':' ara'));
+                });
+                apply();
+            };
+            translate();
+            new MutationObserver(translate).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+            filters.set(body,{apply,fields});
+        }
+        // Replace the table contents with the latest matching records.
+        function updateTable(table, html) {
+            if (table.renderedMarkup !== html) {
+                table.innerHTML = html;
+                table.renderedMarkup = html;
+                filters.get(table).apply();
+            }
+        }
+
+        // Refresh the approval queues after a decision or page load.
+        async function loadApprovalTables(version) {
+            try {
+                const [id,name] = filters.get(document.getElementById('islem-gecmisi')).fields;
+                const params = new URLSearchParams();
+                if (id.value.trim()) params.set('historyId',id.value.trim().replace(/^#/,''));
+                if (name.value.trim()) params.set('historyName',name.value.trim());
+                const response = await adminFetch('/api/onaylar' + (params.size ? '?' + params : ''), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+                if (!response.ok) throw new Error('Onay talepleri alınamadı');
+                const data = await response.json();
+                if (version !== approvalTableVersion) return;
+                const kiralamaTalepleri = data.pending.filter(item => item.status === 'pickup_requested');
+                const iptalTalepleri = data.pending.filter(item => item.status === 'cancel_requested');
+                const iadeTalepleri = data.pending.filter(item => item.status === 'return_requested');
+                const counts = {
+                    pickup: kiralamaTalepleri.length, return: iadeTalepleri.length, cancel: iptalTalepleri.length,
+                    ongoing: (data.activeRentals || []).length, history: data.history.length,
+                };
+                queueButtons.forEach(button => { button.querySelector('b').textContent = counts[button.dataset.show]; });
+                approvalError.hidden = true;
+                const ongoingBody = document.getElementById('devam-eden-kiralamalar');
+                updateTable(ongoingBody, (data.activeRentals || []).length ? data.activeRentals.map(item =>
+                    `<tr>${customerCells(item,item.id)}<td>${vehicleCell(item)}</td><td>${durationLabel(item.pickup_at, item.return_at || item.rental_end_at)}</td><td>${usedDurationLabel(item.pickup_at, item.return_requested_at ? new Date(item.return_requested_at).getTime() : Date.now())}</td><td>${remainingLabel(item.return_at || item.rental_end_at)}</td><td>${overtimeLabel(item.return_at || item.rental_end_at, item.return_requested_at ? new Date(item.return_requested_at).getTime() : Date.now())}</td><td>${ongoingLabel(item)}${handoverLabel(item)}</td></tr>`
+                ).join('') : '<tr><td colspan="8" class="status-msg">Yaklaşan veya devam eden kiralama yok.</td></tr>');
+                document.querySelectorAll('.return-condition').forEach(select => { const rentalId = select.dataset.rentalId; if (rentalId) returnConditions[rentalId] = select.value; });
+                updateTable(document.getElementById('islem-gecmisi'), data.history.length ? data.history.map(item => {
+                    const isReturn = item.type === 'return';
+                    const isCancel = item.type === 'cancel';
+                    let status = isReturn
+                        ? (item.approved ? 'Tamamlandı' : 'İade reddedildi')
+                        : isCancel ? (item.approved ? 'İptal edildi' : 'İptal reddedildi')
+                        : (item.approved ? 'Alış onaylandı' : 'Alış reddedildi');
+                    if (isReturn && item.approved && item.status === 'completed') status += ` · ${returnConditionName(item.iade_durumu)} · ${safe(item.rental_days)} gün`;
+                    const rentalStart = item.approved && !['cancelled', 'pickup_denied'].includes(String(item.status || '')) ? (item.rental_pickup_at || item.created_at) : null;
+                    const usedUntil = isReturn ? (item.return_requested_at || item.created_at) : isCancel ? rentalStart : item.created_at;
+                    const showRentalDurations = item.approved && !['cancelled', 'pickup_denied'].includes(String(item.status || ''));
+                    return `<tr class="${isReturn ? 'return-history' : 'pickup-history'}">${customerCells(item,item.rental_id)}<td>${vehicleCell(item)}</td><td><span class="history-result-icon ${item.approved ? 'history-approved' : 'history-rejected'}">${item.approved ? '✓' : '×'}</span>${isReturn ? 'Teslim etme' : isCancel ? 'Kiralama iptali' : 'Teslim alma'} &middot; ${item.approved ? 'Onayland\u0131' : 'Reddedildi'}</td><td>${durationLabel(rentalStart, item.return_at || item.rental_end_at)}</td><td>${usedDurationLabel(rentalStart, usedUntil)}</td><td>${status}</td><td>${new Date(item.created_at).toLocaleString('tr-TR')}</td><td><button class="btn-delete-history" title="Geçmiş kaydını sil" onclick="gecmisKaydiniSil(${Number(item.id)})">🗑</button></td></tr>`;
+                }).join('') : '<tr><td colspan="9" class="status-msg">Henüz işlem geçmişi yok.</td></tr>');
+
+                const kiralamaTablosu = document.getElementById('kiralama-onay-listesi');
+                const iadeTablosu = document.getElementById('iade-onay-listesi');
+                const iptalTablosu = document.getElementById('kiralama-iptal-listesi');
+                updateTable(iptalTablosu, iptalTalepleri.length ? iptalTalepleri.map(item => `<tr class="pickup-row">${customerCells(item,item.id)}<td>${vehicleCell(item)}</td><td>${safe(item.days)} g&#252;n</td><td><button class="btn-action btn-onay" aria-label="Onayla" title="Onayla" onclick="islemYap('cancel', ${item.id}, true, this)">&#10003;</button> <button class="btn-action btn-ret" aria-label="Reddet" title="Reddet" onclick="islemYap('cancel', ${item.id}, false, this)">&#10005;</button></td><td>Onay bekliyor</td></tr>`).join('') : '<tr><td colspan="6" class="status-msg">Bekleyen kiralama iptali yok.</td></tr>');
+
+                // Show customers waiting to pick up their vehicles on the left.
+                updateTable(kiralamaTablosu, kiralamaTalepleri.length ? kiralamaTalepleri.map(item => `
+                            <tr class="pickup-row">
+                                ${customerCells(item,item.id)}
+                                <td>${vehicleCell(item)}</td>
+                                <td>${durationLabel(item.pickup_at, item.return_at)}${handoverLabel(item)}</td>
+                                <td>
+                                    <button class="btn-action btn-onay" aria-label="Onayla" ${item.pickupAtRisk ? 'disabled title="Önceki iade onayı bekleniyor"' : ['demo_paid','paid'].includes(String(item.payment_status || '').toLowerCase()) ? '' : 'disabled title="Ödeme başarısız; onay verilemez"'} onclick="islemYap('pickup', ${item.id}, true, this)">&#10003;</button>
+                                    <button class="btn-action btn-ret" aria-label="Reddet" title="Reddet" onclick="islemYap('pickup', ${item.id}, false, this)">&#10005;</button>
+                                    ${item.freeCancelEligible ? `<button class="btn-action btn-ret" onclick="islemYap('pickup', ${item.id}, false, this, 'previous_return_pending')">Önceki iade gecikti</button>` : ''}
+                                </td>
+                                <td><strong style="color:${['demo_paid','paid'].includes(String(item.payment_status || '').toLowerCase()) ? '#168d55' : '#d93025'}">${['demo_paid','paid'].includes(String(item.payment_status || '').toLowerCase()) ? '&#214;deme ba&#351;ar&#305;l&#305;' : '&#214;deme ba&#351;ar&#305;s&#305;z &mdash; onaylanamaz'}</strong></td>
+                            </tr>
+                        `).join('') : `<tr class="pickup-row"><td colspan="6" class="status-msg">Yeni kiralama talebi yok. / No new rental request.</td></tr>`);
+
+                // Show vehicles awaiting return approval on the right.
+                updateTable(iadeTablosu, iadeTalepleri.length ? iadeTalepleri.map(item => `
+                            <tr class="return-row">
+                                ${customerCells(item,item.id)}
+                                <td>${vehicleCell(item)}<br><small>${safe(item.days)} Gün / Days</small></td>
+                                <td><select id="iade-durum-${item.id}" data-rental-id="${item.id}" class="return-condition" onchange="returnConditions[${item.id}]=this.value"><option value="saglam" ${(!returnConditions[item.id] || returnConditions[item.id] === 'saglam') ? 'selected' : ''}>Sağlam / Undamaged</option><option value="yari_hasarlı" ${returnConditions[item.id] === 'yari_hasarlı' ? 'selected' : ''}>Yarı hasarlı / Partially damaged</option><option value="pert" ${returnConditions[item.id] === 'pert' ? 'selected' : ''}>Pert / Total loss</option></select></td>
+                                <td>
+                                    <strong style="color:#24704a">İade bildirildi</strong><br>
+                                    <button class="btn-action btn-onay" aria-label="Onayla" title="Onayla" onclick="islemYap('return', ${item.id}, true, this)">&#10003;</button>
+                                    <button class="btn-action btn-ret" aria-label="Reddet" title="Reddet" onclick="islemYap('return', ${item.id}, false, this)">&#10005;</button>
+                                </td>
+                                <td>İade onayı bekleniyor</td>
+                            </tr>
+                        `).join('') : `<tr class="return-row"><td colspan="6" class="status-msg">Bekleyen iade bildirimi yok. / No pending return request.</td></tr>`);
+
+            } catch (err) {
+                if (version === approvalTableVersion) approvalError.hidden = false;
+                console.error("Onaylar yüklenirken hata oluştu:", err);
+            }
+        }
+
+        // Ask for confirmation before sending an approval or rejection to the server.
+        function showAdminDialog(message, options = {}) {
+            const overlay = document.getElementById('adminDialogOverlay');
+            const text = document.getElementById('adminDialogMessage');
+            const cancel = document.getElementById('adminDialogCancel');
+            const confirm = document.getElementById('adminDialogConfirm');
+            text.textContent = message;
+            cancel.hidden = !options.confirm;
+            confirm.textContent = options.confirm ? 'Evet, devam et' : 'Tamam';
+            confirm.classList.toggle('danger', !!options.danger);
+            overlay.hidden = false;
+            return new Promise(resolve => {
+                // Close the dialog and return the manager's choice to the caller.
+                const finish = value => {
+                    overlay.hidden = true;
+                    confirm.removeEventListener('click', onConfirm);
+                    cancel.removeEventListener('click', onCancel);
+                    resolve(value);
+                };
+                // Continue with the action the manager accepted.
+                const onConfirm = () => finish(true);
+                // Close the prompt without submitting the proposed change.
+                const onCancel = () => finish(false);
+                confirm.addEventListener('click', onConfirm);
+                cancel.addEventListener('click', onCancel);
+            });
+        }
+
+        const activeApprovalRequests = new Set();
+        // Send the manager's decision for this rental and refresh the queues.
+        async function islemYap(type, id, approved, button, reason) {
+            const actionKey = String(type) + ':' + String(id);
+            if (activeApprovalRequests.has(actionKey)) return;
+            activeApprovalRequests.add(actionKey);
+            if (button) button.disabled = true;
+            try {
+                const iadeDurumu = type === 'return' ? document.getElementById('iade-durum-' + id)?.value : null;
+                const response = await adminFetch('/api/kiralamalar/' + encodeURIComponent(id) + '/onay', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ type, approved, reason, iade_durumu: iadeDurumu })
+                });
+                const sonuc = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(sonuc.hata || ('İşlem tamamlanamadı (HTTP ' + response.status + ').'));
+                const row = button?.closest('tr');
+                if (row?.parentElement) {
+                    row.parentElement.renderedMarkup = null;
+                    row.remove();
+                }
+                approvalTableVersion++;
+                void verileriGetir();
+                const decision = type === 'return'
+                    ? (approved ? 'İade onaylandı. Kiralama tamamlandı.' : 'İade reddedildi. Kiralama devam ediyor.')
+                    : type === 'cancel' ? (approved ? 'Kiralama iptal edildi.' : 'İptal talebi reddedildi.')
+                    : (approved ? 'Alış talebi onaylandı.' : 'Alış talebi reddedildi.');
+                await showAdminDialog(decision);
+            } catch (error) {
+                console.error('Approval action failed:', error);
+                await showAdminDialog(error?.message || 'İşlem tamamlanamadı. Sunucu bağlantısını kontrol edin.');
+            } finally {
+                activeApprovalRequests.delete(actionKey);
+                if (button?.isConnected) button.disabled = false;
+            }
+        }
+
+        // Remove the selected history entry through the management API.
+        async function gecmisKaydiniSil(id) {
+            const confirmed = await showAdminDialog('Bu geçmiş kaydını silmek istiyor musunuz?', { confirm: true, danger: true });
+            if (!confirmed) return;
+            try {
+                const response = await adminFetch(`/api/kiralama-islem-gecmisi/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    approvalTableVersion++;
+                    void verileriGetir();
+                    await showAdminDialog('Geçmiş kaydı silindi.');
+                } else {
+                    await showAdminDialog('Geçmiş kaydı silinemedi.');
+                }
+            } catch (error) {
+                await showAdminDialog(error?.message || 'Geçmiş kaydı silinemedi.');
+            }
+        }
+        void verileriGetir();
+        setInterval(() => { if (!document.hidden) void verileriGetir(); }, 5000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) void verileriGetir(); });
+    </script>
+</body>
+
+</html>

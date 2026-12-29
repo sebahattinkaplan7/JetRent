@@ -1,0 +1,84 @@
+/* Group the code fields so customers can follow focus from one digit to the next. */
+#otp-hint:not([hidden]) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #cde5ff;
+  border-radius: 14px;
+  background: #eff7ff;
+  color: #385878;
+  font-size: 13px;
+  line-height: 1.48;
+  text-align: left;
+  animation: otp-hint-in 260ms ease-out;
+}
+#otp-hint svg { flex: none; color: #006bd9; }
+#otp-hint strong { display: block; margin-bottom: 4px; color: #11467d; font-size: 14px; }
+/* Adjust surfaces, text and borders for the selected color scheme. */
+body[data-theme="dark"] #otp-hint:not([hidden]) {
+  background: #112944;
+  border-color: #285077;
+  color: #bbd3eb;
+}
+body[data-theme="dark"] #otp-hint strong { color: #d6ebff; }
+body[data-theme="dark"] #otp-hint svg { color: #91c9ff; }
+/* Define the animation stages for otp hint in. */
+@keyframes otp-hint-in {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #otp-hint:not([hidden]) { animation: none; }
+}
+
+#auth-page-otp .code-cells {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(8px,2vw,14px);
+  max-width:302px;
+  margin:12px auto 4px;
+}
+#auth-page-otp .code-cells input {
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  height:auto;
+  aspect-ratio:1;
+  padding:0;
+  border-radius:14px;
+  text-align:center;
+  font:700 26px/1 system-ui,sans-serif;
+}
+#auth-page-otp .code-cells input:focus {
+  outline:2px solid #168fff;
+  outline-offset:1px;
+}
+
+/* Keep the neutral notice and registration action reachable when the keyboard reduces the viewport. */
+body.auth-page-body .auth-page-card:has(#auth-page-otp:not(.hidden)) {
+  overflow-y: auto;
+  justify-content: safe center;
+}
+.auth-page-card #auth-page-message[data-tone="info"]:not([hidden]) {
+  background: var(--wash);
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.4;
+}
+#login-registration:not([hidden]) { text-align: center; margin-top: 10px; }
+#create-account-from-otp {
+  padding: 9px 20px;
+  min-height: 42px;
+  border: 1px solid currentColor;
+  border-radius: 12px;
+  background: transparent;
+  color: #10549c;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+body[data-theme="dark"] #create-account-from-otp { color: #a7d5ff; }
+#create-account-from-otp:hover { background: rgba(69, 146, 235, 0.12); }
+#create-account-from-otp:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

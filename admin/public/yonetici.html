@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JetRent | Yönetici Paneli</title>
+<link rel="stylesheet" href="/css/yonetici.css?v=10">
+<script defer src="/js/yonetici.js?v=10"></script>
+</head>
+<body>
+<!-- Group the management links and display preferences in the side menu. -->
+<aside hidden>
+  <div class="menu-head">
+  <div class="brand"><img src="/yonetici-logo.png" alt=""><strong>Jet<span>Rent</span></strong></div>
+  <button id="menuToggle" type="button" aria-label="Menüyü daralt" aria-expanded="true" aria-controls="adminNav preferences logout">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+  </button>
+  </div>
+  <div class="caption">Yönetici Paneli</div>
+  <!-- Select a protected section by its URL fragment so browser navigation works between panels. -->
+  <nav id="adminNav" hidden aria-label="Yönetim bölümleri">
+    <a href="#araclar" title="Araç Ekle" aria-label="Araç Ekle"><svg class="nav-fleet" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="100" height="44" viewBox="0 0 100 44">
+  <path fill-rule="evenodd" d="
+    M2 26c0-2.2 2-4 2.7-6.2l.8-2.2c.5-1.4 1.8-2.2 4.1-2.3l5.8-.5
+    C23.1 13.9 32 2 51.8 2c12.2 0 20.3 4.1 28.6 12.1l8.7 1.7
+    C95.8 17.2 99 20.9 99 26v3.1c0 3.9-2.1 5.2-6.5 5.2h-4.8
+    c.3-1.2.5-2.3.5-3.6a10.2 10.2 0 0 0-20.4 0c0 1.3.2 2.4.5 3.6H32.7
+    c.3-1.2.5-2.3.5-3.6a10.2 10.2 0 0 0-20.4 0c0 1.1.1 2.2.4 3.2
+    C4.1 33.5 2 31.6 2 26Z
+    M26 13.6c3.3-2.7 6.9-4.7 10.8-5.9l1.2 7.2H27.1c-1.2 0-1.9-.6-1.1-1.3Z
+    M39.3 7.1c3.7-1.2 8.1-1.7 12.1-1.7l2.5 9.5H41Z
+    M55.1 5.5c8.2.6 14.7 3.8 20.9 9.4H57.8Z
+    M6.4 18.7h6.4c.8 0 1.1.9.5 1.4-1.4 1.5-3 2.2-5.1 2.2H5.5Z
+    M87.9 18.9c4 .4 7 2.1 8.6 4.9h-4.4c-2.3 0-4.1-2-5-3.7-.4-.7-.1-1.3.8-1.2Z
+    M37.6 28.5c7.5-.5 17.3-.3 25.3.4 1 .1 1.1 1.3 0 1.3H37.7c-1.1 0-1.2-1.6-.1-1.7Z
+  "/>
+  <g id="fleetWheel" transform="translate(23 30.7) scale(.76)">
+    <path fill-rule="evenodd" d="M0-10.7a10.7 10.7 0 1 1 0 21.4A10.7 10.7 0 1 1 0-10.7Zm0 3.1a7.6 7.6 0 1 0 0 15.2A7.6 7.6 0 1 0 0-7.6Z"/>
+    <path d="M0-8V0l7.6-2.5M0 0l4.7 6.5M0 0l-4.7 6.5M0 0l-7.6-2.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+  </g>
+  <use href="#fleetWheel" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#fleetWheel" x="55"/>
+</svg><span>Araç Ekle</span></a>
+    <a href="#kampanyalar" title="Kampanya Ekle" aria-label="Kampanya Ekle"><svg class="nav-coupon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28">
+  <g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5.1 5.9h17.8a2.4 2.4 0 0 1 2.4 2.4v2.8a2.9 2.9 0 0 0 0 5.8v2.8a2.4 2.4 0 0 1-2.4 2.4H5.1a2.4 2.4 0 0 1-2.4-2.4v-2.8a2.9 2.9 0 0 0 0-5.8V8.3a2.4 2.4 0 0 1 2.4-2.4Z"/>
+    <path d="m10.5 17.7 7-7.4"/>
+    <circle cx="11.1" cy="11.2" r="1.25"/>
+    <circle cx="16.9" cy="16.8" r="1.25"/>
+  </g>
+</svg><span>Kampanya Ekle</span></a>
+    <a href="#onaylar" title="Kiralama onayları" aria-label="Kiralama onayları"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5H5v16h14V5h-3 M8 3h8v4H8z M8 14l3 3 5-6"/></svg><span>Kiralama onayları</span></a>
+  </nav>
+  <!-- Choose the interface language and color theme for the panel and its embedded pages. -->
+  <div id="preferences">
+    <div id="languageLabel">Dil</div>
+    <div class="options" role="group" aria-labelledby="languageLabel">
+      <button type="button" data-lang="tr" lang="tr" aria-label="Türkçe" title="Türkçe"><img src="/assets/flag-tr.svg" alt="">TR</button>
+      <button type="button" data-lang="en" lang="en" aria-label="English" title="English"><img src="/assets/flag-gb.svg" alt="">EN</button>
+    </div>
+    <div id="themeLabel">Tema</div>
+    <button type="button" id="themeToggle" aria-label="Tema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14a9 9 0 1 1-11-11 9 9 0 0 0 11 11Z"/></svg></button>
+  </div>
+  <!-- End the administrator session before returning to the login screen. -->
+  <button hidden type="button" id="logout" title="Çıkış yap" aria-label="Çıkış yap"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4H4v16h6 M9 12h12m-5-5 5 5-5 5"/></svg><span>Çıkış yap</span></button>
+</aside>
+<!-- Keep both sign-in steps outside the authenticated management area. -->
+<main id="entry" hidden>
+  <div class="decor" aria-hidden="true">
+    <svg class="wave" viewBox="0 0 560 610" fill="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="ribbon" x2="1" y2=".4"><stop stop-color="#2265f5"/><stop offset=".55" stop-color="#379ded"/><stop offset="1" stop-color="#06bfae" stop-opacity="0"/></linearGradient>
+        <g id="dots" stroke="url(#ribbon)" stroke-linecap="round" stroke-dasharray=".1 16">
+          <path stroke-width="2.4" d="M-20 42 C180 25 140 570 570 456"/>
+          <path stroke-width="2.6" d="M-20 60 C180 40 140 558 570 466"/>
+          <path stroke-width="2.8" d="M-20 78 C180 55 140 546 570 476"/>
+          <path stroke-width="3.0" d="M-20 96 C180 70 140 534 570 486"/>
+          <path stroke-width="3.2" d="M-20 114 C180 85 140 522 570 496"/>
+          <path stroke-width="3.3" d="M-20 132 C180 100 140 510 570 506"/>
+          <path stroke-width="3.5" d="M-20 150 C180 115 140 498 570 516"/>
+          <path stroke-width="3.7" d="M-20 168 C180 130 140 486 570 526"/>
+          <path stroke-width="3.9" d="M-20 186 C180 145 140 474 570 536"/>
+          <path stroke-width="4.1" d="M-20 204 C180 160 140 462 570 546"/>
+          <path stroke-width="4.3" d="M-20 222 C180 175 140 450 570 556"/>
+          <path stroke-width="4.5" d="M-20 240 C180 190 140 438 570 566"/>
+          <path stroke-width="4.7" d="M-20 258 C180 205 140 426 570 576"/>
+          <path stroke-width="4.9" d="M-20 276 C180 220 140 414 570 586"/>
+          <path stroke-width="5.1" d="M-20 294 C180 235 140 402 570 596"/>
+        </g>
+      </defs>
+      <use href="#dots"/>
+    </svg>
+    <svg class="wave opposite" viewBox="0 0 560 610" aria-hidden="true" fill="none"><use href="#dots"/></svg>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <section>
+    <div class="languages" role="group" aria-label="Dil seçimi">
+      <button type="button" lang="tr" aria-label="Türkçe" data-lang="tr" aria-pressed="true"><img src="/assets/flag-tr.svg" alt="">TR</button>
+      <button type="button" lang="en" aria-label="English" data-lang="en" aria-pressed="false"><img src="/assets/flag-gb.svg" alt="">EN</button>
+    </div>
+    <div class="brand"><img src="/yonetici-logo.png" alt=""><strong>Jet<span>Rent</span></strong></div>
+    <h1>Yönetici Paneli</h1>
+    <!-- Collect the administrator email and password before requesting the email code. -->
+    <form id="credentials">
+      <p>Yönetici hesabınızla giriş yapın.</p>
+      <label for="email">E-posta</label>
+      <div class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5h18v14H3z M3 6l9 7 9-7"/></svg><input id="email" type="email" placeholder="E-posta adresiniz" required maxlength="254" autocomplete="username"></div>
+      <label for="password">Şifre</label>
+      <div class="field"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2 M7 10V7a5 5 0 0 1 10 0v3 M12 14v3"/></svg><input id="password" type="password" placeholder="Şifreniz" required autocomplete="current-password">
+        <button id="eye" type="button" aria-label="Şifreyi göster" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg></button>
+      </div>
+      <fieldset hidden id="factorLabel"><legend>Doğrulama uygulaması kodu</legend><div class="digits" id="factorDigits"></div></fieldset>
+      <button type="submit">Giriş yap</button>
+    </form>
+    <!-- Enter the challenge digits and provide any additional factor required by the server. -->
+    <form id="verification" hidden>
+      <p><span id="beforeEmail"></span><strong id="recipient"></strong><span id="afterEmail"> adresine gönderdiğimiz 6 haneli kodu girin. Kod 5 dakika geçerlidir.</span></p>
+      <fieldset><legend>E-posta doğrulama kodu</legend><div class="digits" id="codeDigits"></div></fieldset>
+      <button>Doğrula ve giriş yap</button>
+      <button type="button" class="link" id="back">Girişe dön</button>
+    </form>
+    <p id="error" role="alert"></p>
+  </section>
+</main>
+<!-- Report login errors without clearing the entire page. -->
+<div id="status" role="status"></div>
+<iframe id="panel" title="Yönetim bölümü" hidden></iframe>
+</body>
+</html>

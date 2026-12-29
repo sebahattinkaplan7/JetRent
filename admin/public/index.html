@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Jet Rent - Araçlar</title>
+    <style>
+        /* Set the basic page dimensions and inherited styles before component rules apply. */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: #f4f4f9;
+            padding: 20px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        .arac-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .arac-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .arac-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        .card-body h3 {
+            margin: 0 0 10px;
+            color: #333;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #28a745;
+            font-size: 1.2em;
+        }
+
+        .details {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1 style="text-align: center;">Kiralık Araçlar</h1>
+    <!-- Insert one card for each vehicle returned by the inventory request. -->
+    <div class="container" id="arac-listesi">
+    </div>
+
+    <script>
+        // Load vehicle cards and supply a fallback for a missing first photo.
+        async function araclarListele() {
+            const container = document.getElementById('arac-listesi');
+
+            try {
+                // Request the current vehicle list from the API.
+                const response = await fetch('/api/araclar');
+                const data = await response.json();
+
+                container.innerHTML = ''; // Clear the old list before inserting the new results.
+
+                if (data.length === 0) {
+                    container.innerHTML = '<p style="text-align:center; width:100%;">Henüz araç eklenmemiş.</p>';
+                    return;
+                }
+
+                // Build a listing card for each vehicle in the API response.
+                data.forEach(row => {
+                    const arac = Object.fromEntries(Object.entries(row).map(([k,v]) => [k, String(v ?? '').replace(/[&<>"']/g,c => '&#'+c.charCodeAt(0)+';')]));
+                    // Display the first vehicle photo, or use the default image if it is missing.
+                    const foto = arac.foto1 ? arac.foto1 : 'https://via.placeholder.com/300x200';
+
+                    container.innerHTML += `
+                        <div class="arac-card">
+                            <img src="${foto}" alt="${arac.marka} ${arac.model}">
+                            <div class="card-body">
+                                <h3>${arac.marka} ${arac.model}</h3>
+                                <p class="details">Yıl: ${arac.yil}</p>
+                                <p class="price">${arac.fiyat_tl} ${arac.para_birimi} / Gün</p>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (err) {
+                console.error("Araçlar yüklenemedi:", err);
+                container.innerHTML = '<p style="text-align:center; color:red;">Araçlar yüklenirken bir hata oluştu.</p>';
+            }
+        }
+
+        // Load the inventory as soon as this page is ready.
+        araclarListele();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f7fd">
+  <title>JetRent | Giriş yap</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/header-car-monogram.svg?v=4">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./css/styles.css?v=20261213-31">
+  <script defer src="./js/common/config.js?v=20261218-2"></script>
+  <script defer src="./session.js?v=20261218-3"></script>
+  <script defer src="./js/common/feedback.js?v=1"></script>
+  <script defer src="./locales/language.js?v=4"></script>
+  <script defer src="./js/auth/auth.js?v=20261229-3"></script>
+  <link rel="stylesheet" href="./css/mobile.css?v=73">
+  <link rel="stylesheet" href="./css/feedback.css?v=1">
+  <link rel="stylesheet" href="./css/otp-hint.css?v=3">
+  <script defer src="./js/common/keyboard.js?v=1"></script>
+</head>
+<body class="auth-page-body" data-theme="light">
+  <script src="./js/common/theme.js?v=1"></script>
+  <!-- Keep the authentication forms and their artwork in one responsive layout. -->
+  <main class="auth-page-shell">
+    <section class="auth-page-art" aria-label="JetRent yolculuk görseli">
+      <a class="brand brand-white auth-page-brand" href="./index.html"><img class="brand-mark brand-car" src="./assets/header-car-monogram.svg?v=4" alt=""><span>JET<span class="brand-light">RENT</span></span></a>
+      <div class="auth-page-art-copy"><span class="auth-art-kicker">ARAÇ KİRALAMADA YENİ DÖNEM</span><h1>Yola çıkmak<br>için <em>iyi bir gün.</em></h1><p>JetRent ile aracını seç, kolayca kirala ve yolculuğuna hemen başla.</p></div>
+      <div class="auth-page-scene" aria-hidden="true">
+        <svg class="auth-person-figure" viewBox="0 0 280 430" role="presentation">
+          
+          <defs><linearGradient id="person-coat" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#405a78"/><stop offset="1" stop-color="#17283e"/></linearGradient><linearGradient id="person-trousers" x1="0" x2="1"><stop stop-color="#17263a"/><stop offset="1" stop-color="#090f19"/></linearGradient></defs>
+          <!-- Back-facing traveler, with the screen-facing phone held out in the right hand. -->
+          <path d="M111 54c0-31 16-49 39-49s39 18 39 49v24c0 25-18 43-39 43s-39-18-39-43V54Z" fill="#b9aa9a"/>
+          <path d="M111 72c-8-45 11-68 40-68 34 0 50 27 37 72-9-17-20-27-38-31-9 15-22 23-39 27Z" fill="#171c25"/><path d="M128 104h45l5 18-27 17-28-17Z" fill="#a99584"/>
+          <path d="m111 125 19-13 17 15 17-15 20 13 22 20-18 31-20-15 14 105H85l16-105-22 15-18-31 22-20Z" fill="url(#person-coat)" stroke="#7890ad" stroke-opacity=".55" stroke-width="3"/>
+          <path d="m147 128 0 122m-32-105 12 12m51-12-12 12" fill="none" stroke="#9eb0c5" stroke-opacity=".28" stroke-width="3"/>
+          <path d="m91 140-18 15-17 36 16 10 24-27 12-18Z" fill="#b9aa9a"/>
+          <path d="m186 137 23 18 23 17 20-4 7 13-28 13-30-14-21-17Z" fill="#b9aa9a"/>
+          <path d="m100 249 93 0 7 105-31 3-22-76-20 76-32-3 8-105Z" fill="url(#person-trousers)"/>
+          <path d="m117 354-5 51-28 11-4 10h66l-5-13-2-59Zm48 0-2 59-5 13h66l-4-10-28-11-5-51Z" fill="#080d15"/>
+        </svg>
+        <div class="auth-phone"><div class="auth-phone-notch"></div><div class="auth-phone-screen"><div class="auth-phone-brand">JET<span>RENT</span></div><div class="auth-phone-photo"></div><b>BMW 3 Serisi</b><small>İstanbul · Otomatik</small><div class="auth-phone-price">2.450 TL <small>/ gün</small></div><span class="auth-phone-rent">Aracı kirala <b>→</b></span></div></div>
+        <div class="auth-scene-glow"></div>
+      </div>
+      <div class="auth-page-benefits"><span><b>↯</b> Hızlı kiralama</span><i></i><span><b>✓</b> Güvenli ödeme</span><i></i><span><b>◉</b> 7/24 destek</span></div>
+    </section>
+    <section class="auth-page-content">
+      <a class="auth-page-back" id="return-link" href="./index.html" aria-label="Önceki sayfaya dön" title="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m0 0 7-7m-7 7 7 7"/></svg></a>
+      <div class="auth-page-card">
+        <div class="auth-page-car-icon" aria-hidden="true"><img src="./assets/header-car-monogram.svg?v=4" alt=""></div>
+        <div class="auth-page-brand-name">Jet<span>Rent</span></div>
+        <div class="auth-page-form-wrap">
+        <h2 id="auth-page-title">Mevcut hesap ile giriş yap</h2>
+        <!-- Switch between existing customer login and new account registration. -->
+        <div class="auth-page-tabs" id="auth-page-tabs" role="tablist" aria-label="Hesap işlemi"><button id="auth-page-tab-login" type="button" role="tab">Giriş yap</button><button id="auth-page-tab-signup" type="button" role="tab">Hesap oluştur</button></div>
+        <!-- Request a sign-in code for the supplied email address. -->
+        <form id="auth-page-login" class="auth-form">
+          <label data-label-tr="E-posta adresi" data-label-en="Email address">E-posta adresi<input name="email" required type="email" autocomplete="email" placeholder="ornek@mail.com"></label>
+          <button class="btn btn-dark auth-wide" type="submit">Giriş kodu gönder</button>
+        </form>
+        <!-- Collect the contact fields needed to create a customer after verification. -->
+        <form id="auth-page-signup" class="auth-form hidden">
+          <div class="name-fields"><label data-label-tr="Ad" data-label-en="First name">Ad<input name="ad" required minlength="2" autocomplete="given-name" placeholder="Adın"></label><label data-label-tr="Soyad" data-label-en="Last name">Soyad<input name="soyad" required minlength="2" autocomplete="family-name" placeholder="Soyadın"></label></div>
+          <label data-label-tr="Telefon numarası" data-label-en="Phone number">Telefon numarası<input name="telefon" required minlength="10" type="tel" autocomplete="tel" placeholder="05XX XXX XX XX"></label>
+          <label data-label-tr="E-posta adresi" data-label-en="Email address">E-posta adresi<input name="email" required type="email" autocomplete="email" placeholder="ornek@mail.com"></label>
+          <button class="btn btn-dark auth-wide" type="submit">Giriş kodu gönder</button>
+        </form>
+        <!-- Use one box per digit and submit the complete code for the selected mode. -->
+        <form id="auth-page-otp" class="auth-form hidden">
+          <div role="group" aria-labelledby="auth-page-otp-label">
+            <label id="auth-page-otp-label" for="otp-digit-1">E-postana gelen doğrulama kodu</label>
+            <div class="code-cells">
+              <input id="otp-digit-1" autocomplete="one-time-code" inputmode="numeric" required pattern="[0-9]" maxlength="4">
+              <input autocomplete="off" inputmode="numeric" required pattern="[0-9]" maxlength="1">
+              <input autocomplete="off" inputmode="numeric" required pattern="[0-9]" maxlength="1">
+              <input autocomplete="off" inputmode="numeric" required pattern="[0-9]" maxlength="1">
+            </div>
+          </div>
+          <p class="auth-page-destination" id="auth-page-destination"></p>
+          <button class="btn btn-dark auth-wide" type="submit">Kodu doğrula</button>
+          <!-- Explain delivery delays and provide a way to request another code. -->
+          <aside id="otp-hint" role="status" aria-live="polite" hidden>
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.2"/></svg>
+            <div><strong id="otp-hint-title"></strong><span id="otp-hint-body"></span></div>
+          </aside>
+          <button class="auth-page-resend" id="auth-page-resend" type="button">Kodu tekrar gönder</button>
+        </form>
+        <p class="auth-switch" id="auth-page-login-switch" data-prefix-tr="Hesabın yok mu? " data-prefix-en="Don't have an account? ">Hesabın yok mu? <button type="button" id="auth-page-show-signup">Hesap oluştur</button></p>
+        <p class="auth-switch hidden" id="auth-page-signup-switch" data-prefix-tr="Zaten hesabın var mı? " data-prefix-en="Already have an account? ">Zaten hesabın var mı? <button type="button" id="auth-page-show-login">Giriş yap</button></p>
+        <!-- Display validation errors and successful requests in the same feedback area. -->
+        <div class="auth-message" id="auth-page-message" role="status" aria-live="polite"></div>
+        <!-- Offer registration to every visitor on the login challenge, regardless of account status. -->
+        <div id="login-registration" hidden>
+          <button type="button" id="create-account-from-otp" aria-describedby="auth-page-message">Hesap Oluştur</button>
+        </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
